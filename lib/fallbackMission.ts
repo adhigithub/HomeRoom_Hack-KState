@@ -15,7 +15,7 @@ export const ARC_LENGTH_FALLBACK: MissionOutput = {
     "Engineers, builders, designers and animators who work with curved paths and have to know how long they really are.",
   why_it_matters:
     "Roads, cables, roller coaster tracks and animation paths all curve. Their true length, not the straight-line distance, decides how much material to buy, what it costs and how long a trip takes.",
-  why_it_matters_to_you:
+  student_connection:
     "Every route length in a map app and every character gliding smoothly along a curve in a game comes from adding up a curve this way.",
   three_alternatives: [
     {
@@ -23,7 +23,7 @@ export const ARC_LENGTH_FALLBACK: MissionOutput = {
       who_it_helps: "Coaches, delivery planners and anyone tracking movement along a winding route.",
       why_it_matters:
         "A runner on a curved trail, a drone on a bending flight path and a bike on a hilly road all cover more ground than the straight line between start and finish.",
-      why_it_matters_to_you:
+      student_connection:
         "Your running app and your phone's step counter estimate the distance you cover along curved paths.",
     },
     {
@@ -31,7 +31,7 @@ export const ARC_LENGTH_FALLBACK: MissionOutput = {
       who_it_helps: "Planners and builders deciding between routes, cables and designs.",
       why_it_matters:
         "Knowing how much longer a curve is than a straight line tells you when a shortcut is worth it and how much extra material a curved design needs.",
-      why_it_matters_to_you:
+      student_connection:
         "You make this trade-off yourself whenever you pick between a short steep path and a longer winding one.",
     },
     {
@@ -39,7 +39,7 @@ export const ARC_LENGTH_FALLBACK: MissionOutput = {
       who_it_helps: "Animators, game developers and robotics engineers who move things along curved paths.",
       why_it_matters:
         "Stepping evenly in x makes an object rush through steep parts of a curve. Stepping by equal arc length keeps its speed the same everywhere.",
-      why_it_matters_to_you:
+      student_connection:
         "Smooth camera moves in films and games, and robot arms that don't jerk, rely on this idea.",
     },
   ],

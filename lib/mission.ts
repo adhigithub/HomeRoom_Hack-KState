@@ -16,19 +16,27 @@ const QuestionSchema = z.object({
   skill: z.string().min(1),
 });
 
-// Real text, not a stray ": " or "N/A". A failed check makes generateJson retry.
+// Real text, not a stray ": " or "N/A".
+export const isRealText = (t: string | undefined, min = 1): t is string =>
+  typeof t === "string" &&
+  t.trim().length >= min &&
+  /[a-z]{3,}/i.test(t) &&
+  !/^(n\/?a|none|tbd)$/i.test(t.trim());
+
+// Required fields: a failed check makes generateJson retry.
 const sentence = (min: number) =>
   z
     .string()
     .trim()
     .min(min)
-    .refine((t) => /[a-z]{3,}/i.test(t) && !/^(n\/?a|none|tbd)$/i.test(t), "must be real text");
+    .refine((t) => isRealText(t), "must be real text");
 
 const MissionIdeaSchema = z.object({
   mission_title: sentence(8),
   who_it_helps: sentence(20),
   why_it_matters: sentence(30),
-  why_it_matters_to_you: sentence(30),
+  // Nice to have, so never a reason to fail the unit: junk is dropped in lib/units.ts.
+  student_connection: z.string(),
 });
 
 export const MissionOutputSchema = MissionIdeaSchema.extend({
@@ -103,10 +111,10 @@ Return JSON with:
   not one organization).
 - why_it_matters: one or two sentences on why this idea matters today, with 2 or 3 varied everyday examples.
   Concrete, but not one detailed scenario.
-- why_it_matters_to_you: one sentence addressed to the student as "you": where this shows up in their own
+- student_connection: one sentence addressed to the student as "you": where this shows up in their own
   life now (as a citizen, consumer, reader, player, team member) or later. True and specific, no hype.
 - three_alternatives: 3 other missions for the same topic at the same level, each a different angle on
-  the idea, with mission_title, who_it_helps, why_it_matters and why_it_matters_to_you.
+  the idea, with mission_title, who_it_helps, why_it_matters and student_connection.
 - skills: exactly 3 short skill names (3 to 6 words each) a student needs for this mission, in the order they are used.
 - pre_quiz and post_quiz: exactly 5 multiple-choice questions each.
   Each question has prompt, choices (exactly 4), answer_index (0-3) and skill (copied exactly from skills).
