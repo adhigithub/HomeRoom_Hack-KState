@@ -57,3 +57,23 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .appear { animation: none; }
 }
+
+/* Mission reveal (student, before the pre-quiz): the title is written on the board
+   left to right, then each line rises in after it. Delays are set inline. */
+@keyframes chalk-write {
+  from { clip-path: inset(0 100% 0 0); opacity: 0.4; }
+  to { clip-path: inset(0 0 0 0); opacity: 1; }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.chalk-write {
+  animation: chalk-write 900ms ease-out both;
+}
+.rise {
+  animation: rise 400ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chalk-write, .rise { animation: none; }
+}

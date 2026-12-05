@@ -89,7 +89,7 @@ export function PathView({ unitId, topic, mission }: { unitId: string; topic: st
           {path && !path.preDone && (
             <div className="mt-4 rounded border border-rule bg-card p-4">
               <p className="text-[16px]">Start with the pre-quiz. Your path is built from it.</p>
-              <Link href="/quiz/pre" className={`${primary} mt-4`}>
+              <Link href={`/mission/${unitId}`} className={`${primary} mt-4`}>
                 Start the pre-quiz
               </Link>
             </div>

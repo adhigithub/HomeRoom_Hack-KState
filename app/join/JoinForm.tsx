@@ -36,13 +36,13 @@ export function JoinForm() {
           Welcome, {alreadyJoined.name}.
         </h1>
         <p className="mt-3 text-[16px] text-ink-soft">
-          Start with the pre-quiz when your teacher says go. It&apos;s 5 questions and isn&apos;t graded.
+          First, see the mission your class is working on. Then take a short pre-quiz. It isn&apos;t graded.
         </p>
         <Link
-          href="/quiz/pre"
+          href={`/mission/${alreadyJoined.unitId}`}
           className="mt-6 flex h-12 w-full items-center justify-center rounded-sm bg-board text-[16px] font-medium text-chalk"
         >
-          Start the pre-quiz
+          See your mission
         </Link>
         <div className="mt-8 rounded border border-rule bg-card p-4">
           <p className="label">Join code</p>
