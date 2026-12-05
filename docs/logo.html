@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HomeRoom logo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=IBM+Plex+Sans:wght@400&display=swap" rel="stylesheet">
+<style>
+  /* HomeRoom logo. ?view=icon renders the 1024 square; default is the 1200x800 Devpost thumbnail.
+     Colors are the app's tokens: board #1E3A32, chalk #F2EFE6, pencil #E8A317, paper #F7F4EC. */
+  * { margin: 0; box-sizing: border-box; }
+  body { background: #f7f4ec; }
+  .thumb { width: 1200px; height: 800px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 36px; }
+  .lockup { display: flex; align-items: center; gap: 40px; }
+  .word { font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: 128px; letter-spacing: -0.02em; color: #1e3a32; line-height: 1; }
+  .tag { font-family: "IBM Plex Sans", sans-serif; font-size: 34px; color: #5b616b; }
+  .icon-only { width: 1024px; height: 1024px; }
+</style>
+</head>
+<body>
+<template id="mark">
+  <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="HomeRoom">
+    <rect width="512" height="512" rx="116" fill="#1E3A32"/>
+    <!-- the room: one chalk stroke -->
+    <path d="M128 250 L256 140 L384 250 V384 H128 Z" fill="none" stroke="#F2EFE6" stroke-width="26" stroke-linejoin="round"/>
+    <!-- two classmates; the yellow one is helping -->
+    <circle cx="206" cy="282" r="24" fill="#F2EFE6"/>
+    <path d="M164 371 a42 42 0 0 1 84 0 Z" fill="#F2EFE6"/>
+    <circle cx="306" cy="282" r="24" fill="#E8A317"/>
+    <path d="M264 371 a42 42 0 0 1 84 0 Z" fill="#E8A317"/>
+  </svg>
+</template>
+
+<div id="root"></div>
+<script>
+  const mark = () => document.getElementById("mark").content.cloneNode(true);
+  const root = document.getElementById("root");
+  if (new URLSearchParams(location.search).get("view") === "icon") {
+    document.body.style.background = "transparent";
+    const box = document.createElement("div");
+    box.className = "icon-only";
+    box.appendChild(mark());
+    root.appendChild(box);
+  } else {
+    root.innerHTML = `<div class="thumb"><div class="lockup"><div id="m" style="width:200px;height:200px"></div><div class="word">HomeRoom</div></div><div class="tag">Credit for actually helping someone learn.</div></div>`;
+    document.getElementById("m").appendChild(mark());
+  }
+</script>
+</body>
+</html>

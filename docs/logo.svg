@@ -1,0 +1,10 @@
+<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="HomeRoom">
+    <rect width="512" height="512" rx="116" fill="#1E3A32"/>
+    <!-- the room: one chalk stroke -->
+    <path d="M128 250 L256 140 L384 250 V384 H128 Z" fill="none" stroke="#F2EFE6" stroke-width="26" stroke-linejoin="round"/>
+    <!-- two classmates; the yellow one is helping -->
+    <circle cx="206" cy="282" r="24" fill="#F2EFE6"/>
+    <path d="M164 371 a42 42 0 0 1 84 0 Z" fill="#F2EFE6"/>
+    <circle cx="306" cy="282" r="24" fill="#E8A317"/>
+    <path d="M264 371 a42 42 0 0 1 84 0 Z" fill="#E8A317"/>
+  </svg>
