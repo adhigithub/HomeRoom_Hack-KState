@@ -1,0 +1,43 @@
+# DigitalOcean App Platform spec for HomeRoom (one Next.js web service).
+# Create the app from GitHub in the DigitalOcean dashboard, or with: doctl apps create --spec .do/app.yaml
+# Secrets are NOT stored here: paste their values in the dashboard (Settings -> Environment Variables).
+name: homeroom
+region: nyc
+services:
+  - name: web
+    github:
+      repo: adhigithub/HomeRoom_Hack-KState
+      branch: main
+      deploy_on_push: true
+    environment_slug: node-js
+    build_command: npm run build
+    run_command: npm start
+    http_port: 8080
+    instance_count: 1
+    instance_size_slug: apps-s-1vcpu-1gb
+    health_check:
+      http_path: /
+    envs:
+      - key: PORT
+        value: "8080"
+      - key: NODE_ENV
+        value: production
+      # Tiger Data (Postgres/TimescaleDB)
+      - key: DATABASE_URL
+        type: SECRET
+        scope: RUN_AND_BUILD_TIME
+      # Groq (unit builder, answer checks, study coach, results summary)
+      - key: GROQ_API_KEY
+        type: SECRET
+        scope: RUN_TIME
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-120b
+        scope: RUN_TIME
+      # ElevenLabs (speech to text, read aloud)
+      - key: ELEVENLABS_API_KEY
+        type: SECRET
+        scope: RUN_TIME
+      # Solana devnet wallet for Mentor certificates
+      - key: SOLANA_SECRET_KEY
+        type: SECRET
+        scope: RUN_TIME
