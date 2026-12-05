@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { ChevronDown } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
 import { MathText } from "@/components/ui/MathText";
 import { LiveRefresh } from "@/components/ui/LiveRefresh";
@@ -87,10 +88,26 @@ async function UnitOverview({ params }: { params: Promise<{ unitId: string }> })
           <SkillList skills={unit.skills} />
         </section>
 
-        <section className="mt-10 grid gap-8 lg:grid-cols-2">
-          <QuizPreview title="Pre-quiz" questions={unit.preQuiz} skillName={skillName} />
-          <QuizPreview title="Post-quiz" questions={unit.postQuiz} skillName={skillName} />
-        </section>
+        {/* Collapsed by default: the questions are long. Native <details>, so it stays open across live refreshes. */}
+        <details className="group mt-10 rounded-[6px] border border-rule bg-card">
+          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-3 [&::-webkit-details-marker]:hidden">
+            <span>
+              <span className="block text-[16px] font-medium">Quiz questions</span>
+              <span className="block text-[14px] text-ink-soft">
+                Pre-quiz {unit.preQuiz.length} · Post-quiz {unit.postQuiz.length} · answers marked
+              </span>
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-[14px] font-medium text-board">
+              <span className="group-open:hidden">Show</span>
+              <span className="hidden group-open:inline">Hide</span>
+              <ChevronDown size={18} strokeWidth={1.75} className="transition-transform duration-200 group-open:rotate-180" aria-hidden />
+            </span>
+          </summary>
+          <div className="grid gap-8 border-t border-rule px-5 py-5 lg:grid-cols-2">
+            <QuizPreview title="Pre-quiz" questions={unit.preQuiz} skillName={skillName} />
+            <QuizPreview title="Post-quiz" questions={unit.postQuiz} skillName={skillName} />
+          </div>
+        </details>
 
         {unit.alternatives.length > 0 && (
           <section className="mt-12">
