@@ -102,10 +102,12 @@ export async function addDemoData(unitId: string): Promise<{ students: number; e
          VALUES ($1, $2, $3, 'live', 'ok', now() - interval '15 minutes') RETURNING id`,
         [skill.id, ids[expert], ex.clear],
       );
+      // On the first skill the mistaken one is a challenge ("I can explain this better") that
+      // went wrong: Knowledge (challenge) and Virtue & Talents (the check catches it) in one.
       await client.query(
-        `INSERT INTO explanations (skill_id, author_student_id, text, status, check_status, check_reason, created_at)
-         VALUES ($1, $2, $3, 'pending', 'possible_error', $4, now() - interval '10 minutes')`,
-        [skill.id, ids[slipper], ex.mistaken, ex.mistake],
+        `INSERT INTO explanations (skill_id, author_student_id, text, status, check_status, check_reason, challenger_of, created_at)
+         VALUES ($1, $2, $3, 'pending', 'possible_error', $4, $5, now() - interval '10 minutes')`,
+        [skill.id, ids[slipper], ex.mistaken, ex.mistake, k === 0 ? clear.rows[0].id : null],
       );
       explanations += 2;
 
@@ -121,6 +123,13 @@ export async function addDemoData(unitId: string): Promise<{ students: number; e
                   ($1, $2, 'post', $6, $7, $8, now() - interval '2 minutes')`,
           [sid, skill.id, preCorrect, preTotal, preCorrect / preTotal, postCorrect, postTotal, postCorrect / postTotal],
         );
+        if (!strong(i, k) && k === 0 && i === slipper) {
+          // An honest "Still confused" before it clicked (Humility: deal with reality).
+          await client.query(
+            "INSERT INTO explanation_feedback (explanation_id, student_id, helped, created_at) VALUES ($1, $2, false, now() - interval '13 minutes')",
+            [clear.rows[0].id, sid],
+          );
+        }
         if (!strong(i, k)) {
           await client.query(
             "INSERT INTO views (explanation_id, student_id, opened_at) VALUES ($1, $2, now() - interval '12 minutes')",

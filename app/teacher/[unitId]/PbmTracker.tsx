@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { POLL_INTERVAL_MS } from "@/lib/config";
 import type { PbmStats } from "@/lib/pbm";
 
-// Live PBM tracker: one row per pillar, each a number the class's own actions move.
+// Live PBM tracker: one row per Koch PBM dimension (see lib/pbm.ts for how each is measured).
 
 const pct = (n: number, d: number) => (d ? Math.round((n / d) * 100) : 0);
 
@@ -37,47 +37,48 @@ export function PbmTracker({ unitId }: { unitId: string }) {
 
   const s = stats;
   const n = s?.students ?? 0;
-  const k = s?.knowledge;
+  const v = s?.vision;
 
+  // Order and wording follow Koch's five dimensions (principlebasedmanagement.com).
   const rows = s
     ? [
         {
           pillar: "Vision",
-          meaning: "Students know what they're learning and why.",
-          value: `${s.vision.accepted}/${n}`,
-          detail: `accepted the mission (${pct(s.vision.accepted, n)}%)`,
-          fill: pct(s.vision.accepted, n),
+          koch: "Create value for others by closing gaps.",
+          value: v?.gapClosedPct == null ? "—" : `${v.gapClosedPct}%`,
+          detail:
+            v?.gapClosedPct == null
+              ? `of missed points recovered (after the post-quiz) · ${s.vision.accepted}/${n} accepted the mission`
+              : `of missed points recovered · ${v.prePct}% → ${v.postPct}% · ${s.vision.accepted}/${n} accepted the mission`,
+          fill: v?.gapClosedPct ?? 0,
+        },
+        {
+          pillar: "Virtue & Talents",
+          koch: "Contribution motivated, with integrity and humility.",
+          value: `${s.virtue.contributors}/${n}`,
+          detail: `contributed an explanation · ${s.virtue.caught} possible errors caught, ${s.virtue.waiting} waiting for you · ${s.virtue.honestConfused} honest "still confused"`,
+          fill: pct(s.virtue.contributors, n),
         },
         {
           pillar: "Knowledge",
-          meaning: "Real learning, measured pre-quiz to post-quiz.",
-          value: k?.gainPts == null ? "—" : `${k.gainPts >= 0 ? "+" : ""}${k.gainPts} pts`,
-          detail:
-            k?.gainPts == null
-              ? "shows once students finish the post-quiz"
-              : `${k.prePct}% → ${k.postPct}% · ${k.improved} of ${k.measured} improved`,
-          fill: k?.postPct ?? 0,
+          koch: "Share knowledge, invite challenge, use measures.",
+          value: `${s.knowledge.tested}/${s.knowledge.shared}`,
+          detail: `explanations tested by a reader's post-quiz · ${s.knowledge.challenged} challenged with "I can explain this better"`,
+          fill: pct(s.knowledge.tested, s.knowledge.shared),
         },
         {
           pillar: "Comparative Advantage",
-          meaning: "Each student explains what they know, learns what they don't.",
-          value: `${s.advantage.explaining}`,
-          detail: `skills being explained · ${s.advantage.learning} being learned · ${s.advantage.explainers} Explainers, ${s.advantage.mentors} Mentors`,
+          koch: "Divide work by strengths; decision rights are earned.",
+          value: `${s.advantage.explaining}/${s.advantage.explaining + s.advantage.learning}`,
+          detail: `skills students explain (the rest they learn) · decision rights earned: ${s.advantage.explainers} Explainer, ${s.advantage.mentors} Mentor`,
           fill: pct(s.advantage.explaining, s.advantage.explaining + s.advantage.learning),
         },
         {
           pillar: "Motivation",
-          meaning: "Credit comes from helping classmates learn.",
-          value: `${s.motivation.helped}`,
-          detail: `"Got it" from ${s.motivation.studentsHelped} classmates · ${s.motivation.explanationsWritten} explanations written · ${s.motivation.challengers} "I can explain this better"`,
-          fill: pct(s.motivation.studentsHelped, n),
-        },
-        {
-          pillar: "Virtue & Talents",
-          meaning: "Accurate, honest help, checked by AI and the teacher.",
-          value: `${s.virtue.live}`,
-          detail: `explanations live · ${s.virtue.caught} possible errors caught · ${s.virtue.waiting} waiting for you`,
-          fill: pct(s.virtue.live, s.virtue.live + s.virtue.waiting + s.virtue.hidden),
+          koch: "Reward value created, not activities.",
+          value: `${s.motivation.credits}`,
+          detail: `credits: a classmate read it, then improved on the post-quiz · ${s.motivation.earners} students earned credit · ${s.motivation.gotItTaps} "Got it" taps (activity, not counted)`,
+          fill: pct(s.motivation.earners, n),
         },
       ]
     : [];
@@ -87,7 +88,9 @@ export function PbmTracker({ unitId }: { unitId: string }) {
       <header className="flex flex-wrap items-baseline justify-between gap-2 border-b border-rule px-5 py-4">
         <div>
           <h2 className="font-display text-[22px] font-semibold">PBM in this class</h2>
-          <p className="mt-0.5 text-[14px] text-ink-soft">Updates live as students work.</p>
+          <p className="mt-0.5 text-[14px] text-ink-soft">
+            Koch&apos;s five dimensions, measured from what students actually do. Updates live.
+          </p>
         </div>
         <span className="font-mono text-[13px] text-ink-soft">
           {n} student{n === 1 ? "" : "s"}
@@ -103,7 +106,7 @@ export function PbmTracker({ unitId }: { unitId: string }) {
             <li key={r.pillar} className="grid gap-x-6 gap-y-1 px-5 py-4 md:grid-cols-[220px_120px_1fr] md:items-center">
               <div>
                 <p className="text-[16px] font-medium">{r.pillar}</p>
-                <p className="text-[13px] text-ink-soft">{r.meaning}</p>
+                <p className="text-[13px] text-ink-soft">{r.koch}</p>
               </div>
               <p className="font-mono text-[26px] leading-none">{r.value}</p>
               <div>
