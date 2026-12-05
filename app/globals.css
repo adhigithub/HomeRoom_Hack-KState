@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+/* HomeRoom design tokens (HomeRoom.md §15.3–15.5). Use only these. */
+@theme {
+  --color-paper: #f7f4ec;
+  --color-card: #ffffff;
+  --color-ink: #1c1f23;
+  --color-ink-soft: #5b616b;
+  --color-rule: #ddd6c7;
+  --color-board: #1e3a32;
+  --color-chalk: #f2efe6;
+  --color-pencil: #e8a317;
+  --color-redpen: #b5341f;
+  --color-pass: #2f7d4f;
+
+  --font-display: var(--font-fraunces), serif;
+  --font-sans: var(--font-plex-sans), system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+
+  --radius: 6px;
+  --radius-sm: 4px;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+/* Visible focus ring: 2px pencil outline, 2px offset (§15.9). */
+:focus-visible {
+  outline: 2px solid var(--color-pencil);
+  outline-offset: 2px;
+}
+
+/* Numbers line up in tables, scores and join codes. */
+.font-mono {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Section label: 12px uppercase, 0.08em tracking, ink-soft. */
+.label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-ink-soft);
+}
