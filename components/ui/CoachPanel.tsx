@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Loader2, Mic, Send, Square, Volume2 } from "lucide-react";
+import { ArrowRight, Loader2, Mic, Send, Square, Volume2, VolumeX } from "lucide-react";
 import { VOICE_MAX_SECONDS } from "@/lib/config";
 import { AudioBars } from "./AudioBars";
 import { MathText } from "./MathText";
@@ -22,6 +22,17 @@ type Msg = {
 
 const MIME_TYPES = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
 const MIN_MS = 1000;
+const AUTO_SPEAK_KEY = "homeroom.coach.autoSpeak";
+
+// Read replies aloud: on by default, remembered on this device.
+function readAutoSpeak(): boolean {
+  if (typeof window === "undefined") return true;
+  try {
+    return window.localStorage.getItem(AUTO_SPEAK_KEY) !== "off";
+  } catch {
+    return true;
+  }
+}
 
 export function CoachPanel({
   skillId,
@@ -43,6 +54,9 @@ export function CoachPanel({
   const [analyser, setAnalyser] = useState<AnalyserNode | null>(null);
   const [playing, setPlaying] = useState<number | null>(null);
   const [loadingVoice, setLoadingVoice] = useState<number | null>(null);
+  const [autoSpeak, setAutoSpeak] = useState(readAutoSpeak);
+  // Read when a reply arrives, so flipping the switch mid-question still counts.
+  const autoSpeakRef = useRef(autoSpeak);
 
   const recorder = useRef<MediaRecorder | null>(null);
   const stream = useRef<MediaStream | null>(null);
@@ -119,10 +133,22 @@ export function CoachPanel({
     }
   }
 
+  function toggleAutoSpeak() {
+    const next = !autoSpeak;
+    setAutoSpeak(next);
+    autoSpeakRef.current = next;
+    if (!next) stopAudio();
+    try {
+      window.localStorage.setItem(AUTO_SPEAK_KEY, next ? "on" : "off");
+    } catch {
+      // Private mode: the switch still works for this visit.
+    }
+  }
+
   const history = () =>
     messages.filter((m) => !m.error).map((m) => ({ role: m.role, text: m.text })).slice(-6);
 
-  async function send(body: FormData | string, readAloud: boolean) {
+  async function send(body: FormData | string) {
     setBusy(true);
     try {
       const res =
@@ -142,7 +168,7 @@ export function CoachPanel({
         return;
       }
       const id = add({ role: "coach", text: data.reply, spoken: data.spoken, explanation: data.explanation });
-      if (readAloud && voiceEnabled) void speak(id, data.spoken);
+      if (autoSpeakRef.current && voiceEnabled && data.spoken) void speak(id, data.spoken);
     } catch {
       add({ role: "coach", text: "Couldn't reach the coach. Try again.", error: true });
     } finally {
@@ -156,7 +182,7 @@ export function CoachPanel({
     if (!q || busy) return;
     add({ role: "student", text: q });
     setDraft("");
-    void send(q, false);
+    void send(q);
   }
 
   async function startRec() {
@@ -211,7 +237,7 @@ export function CoachPanel({
     form.append("skillId", skillId);
     form.append("history", JSON.stringify(history()));
     chunks.current = [];
-    void send(form, true);
+    void send(form);
   }
 
   if (!open) {
@@ -236,9 +262,46 @@ export function CoachPanel({
     <section className="rounded border border-rule bg-card" aria-label="Study coach">
       <header className="flex items-center justify-between border-b border-rule px-4 py-3">
         <p className="label">Study coach</p>
-        <button type="button" onClick={() => setOpen(false)} className="text-[14px] text-ink-soft underline underline-offset-4">
-          Close
-        </button>
+        <div className="flex items-center gap-4">
+          {voiceEnabled && (
+            <button
+              type="button"
+              role="switch"
+              aria-checked={autoSpeak}
+              onClick={toggleAutoSpeak}
+              className="inline-flex min-h-9 items-center gap-2 text-[14px]"
+            >
+              {autoSpeak ? (
+                <Volume2 size={16} strokeWidth={1.5} aria-hidden />
+              ) : (
+                <VolumeX size={16} strokeWidth={1.5} className="text-ink-soft" aria-hidden />
+              )}
+              <span className={autoSpeak ? "" : "text-ink-soft"}>Read replies aloud</span>
+              <span
+                aria-hidden
+                className={`relative h-5 w-9 shrink-0 rounded-full transition-colors duration-150 ${
+                  autoSpeak ? "bg-board" : "bg-rule"
+                }`}
+              >
+                <span
+                  className={`absolute top-0.5 size-4 rounded-full bg-card shadow-sm transition-[left] duration-150 ${
+                    autoSpeak ? "left-[18px]" : "left-0.5"
+                  }`}
+                />
+              </span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              stopAudio();
+              setOpen(false);
+            }}
+            className="text-[14px] text-ink-soft underline underline-offset-4"
+          >
+            Close
+          </button>
+        </div>
       </header>
 
       <div className="flex max-h-[360px] flex-col gap-3 overflow-y-auto px-4 py-4" aria-live="polite">
