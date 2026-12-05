@@ -7,9 +7,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@700&family=Patrick+Hand&display=swap" rel="stylesheet">
 <style>
   /* HomeRoom flowchart, hand-drawn style, three lanes: Teacher / Students / Behind the scenes.
-     1680x1090, rendered to flowchart.png with headless Edge. */
+     1680x1180, rendered to flowchart.png with headless Edge. */
   * { box-sizing: border-box; margin: 0; }
-  body { width: 1680px; height: 1090px; background: #fdfdfb; position: relative; overflow: hidden;
+  body { width: 1680px; height: 1180px; background: #fdfdfb; position: relative; overflow: hidden;
          font-family: "Patrick Hand", "Comic Sans MS", cursive; color: #222; }
   .lane { position: absolute; left: 14px; right: 14px; border: 2.5px dashed #c9c4b6; border-radius: 22px; }
   .who { position: absolute; left: 30px; width: 160px; text-align: center; font-family: "Kalam", cursive; font-weight: 700; font-size: 30px; line-height: 1.05; }
@@ -40,6 +40,10 @@
   .pink .card p { font-size: 20px; margin-top: 2px; }
   .pink .col { gap: 8px; }
   .pink .banner { margin-top: 6px; }
+  .ocean { position: absolute; left: 14px; right: 14px; top: 1090px; height: 76px; border: 3.5px solid #0069ff; background: #d6e6ff; border-radius: 22px; }
+  .ocean-text { position: absolute; left: 230px; right: 40px; top: 1098px; height: 60px; display: flex; align-items: center; gap: 18px; }
+  .ocean-text b { font-family: "Kalam", cursive; font-weight: 700; font-size: 34px; color: #0057d9; white-space: nowrap; }
+  .ocean-text span { font-size: 23px; line-height: 1.2; }
   .banner { margin-top: 12px; display: inline-flex; align-items: center; gap: 8px; background: #c2369b; color: #fff; border-radius: 10px; padding: 3px 10px; font-size: 18px; white-space: nowrap; }
   .blue   { --c: #2a6ae0; --f: #cfe3fc; --t: #1d5ed6; }
   .purple { --c: #7a3ee4; --f: #ebe0fc; --t: #6a2ed8; }
@@ -72,7 +76,7 @@
 <!-- ===== Teacher lane ===== -->
 <div class="group blue rough" style="left:230px;top:32px;width:720px;height:255px"></div>
 <div class="group blue" style="left:230px;top:32px;width:720px;height:255px;background:none;border-color:transparent">
-  <div class="name">Groq API</div>
+  <div class="name">Groq</div>
   <div class="row">
     <div class="card"><h3>1. Type a topic</h3><p>Teacher enters a topic and grade level</p></div>
     <div class="card"><h3>2. Build the unit</h3><p>AI writes the mission, 3 skills, pre &amp; post quiz</p></div>
@@ -81,7 +85,7 @@
 
 <div class="group blue rough" style="left:1190px;top:32px;width:410px;height:255px"></div>
 <div class="group blue" style="left:1190px;top:32px;width:410px;height:255px;background:none;border-color:transparent">
-  <div class="name">Groq API</div>
+  <div class="name">Groq</div>
   <div class="card"><h3>9. Results</h3><p>Who grew, the PBM lens, and an AI summary with a next step</p></div>
 </div>
 
@@ -141,11 +145,16 @@
   </div>
 </div>
 
+<!-- Hosting: wraps the whole app -->
+<div class="ocean rough"></div>
+<div class="ocean-text"><b>DigitalOcean</b><span>Hosts the whole app (App Platform): one HTTPS link, so every phone can scan the QR and join from anywhere</span></div>
+<div class="who" style="top:1112px;font-size:24px">Hosting</div>
+
 <!-- Arrow labels -->
 <div class="label" style="left:410px;top:296px">QR code</div>
 
 <!-- Figures + arrows -->
-<svg class="overlay rough" viewBox="0 0 1680 1090" fill="none" stroke="#222" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<svg class="overlay rough" viewBox="0 0 1680 1180" fill="none" stroke="#222" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
   <!-- teacher figure -->
   <circle cx="110" cy="78" r="15"/>
   <path d="M110 93 V138 M85 108 H135 M110 138 L93 168 M110 138 L127 168"/>
