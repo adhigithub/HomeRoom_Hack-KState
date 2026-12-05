@@ -4,6 +4,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { MathText } from "@/components/ui/MathText";
 import { MissionCard } from "@/components/ui/MissionCard";
 import { TeacherHeader } from "@/components/ui/TeacherHeader";
+import { getPhoneOrigin } from "@/lib/publicOrigin";
 import { getUnit, type Question, type Skill } from "@/lib/units";
 import { JoinScreenModal } from "./join/JoinScreenModal";
 
@@ -30,6 +31,7 @@ async function UnitOverview({ params }: { params: Promise<{ unitId: string }> })
   const { unitId } = await params;
   const unit = await getUnit(unitId);
   if (!unit) notFound();
+  const phoneOrigin = await getPhoneOrigin();
 
   const skillName = new Map(unit.skills.map((s) => [s.id, s.name]));
 
@@ -48,7 +50,12 @@ async function UnitOverview({ params }: { params: Promise<{ unitId: string }> })
             <ButtonLink href={`/teacher/${unit.unitId}/board`} variant="secondary">
               Explanation board
             </ButtonLink>
-            <JoinScreenModal unitId={unit.unitId} topic={unit.topic} joinCode={unit.joinCode} />
+            <JoinScreenModal
+              unitId={unit.unitId}
+              topic={unit.topic}
+              joinCode={unit.joinCode}
+              phoneOrigin={phoneOrigin}
+            />
           </div>
         </div>
 

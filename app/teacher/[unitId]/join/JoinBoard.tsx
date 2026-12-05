@@ -9,8 +9,8 @@ type RosterEntry = { studentId: string; name: string; joinedAt: string };
 
 const noopSubscribe = () => () => {};
 
-// The QR points at whatever address this screen was opened from, so it works
-// on the DigitalOcean URL in production and on the laptop's Wi-Fi IP in dev.
+// The QR points at the address this screen was opened from (the DigitalOcean URL in
+// production). If that's localhost, the server passes phoneOrigin (the laptop's Wi-Fi IP).
 function useOrigin() {
   return useSyncExternalStore(noopSubscribe, () => window.location.origin, () => "");
 }
@@ -49,15 +49,19 @@ export function JoinBoard({
   unitId,
   topic,
   joinCode,
+  phoneOrigin,
   controls,
 }: {
   unitId: string;
   topic: string;
   joinCode: string;
+  /** Address phones should use, when the page itself was opened from localhost. */
+  phoneOrigin?: string | null;
   /** Extra buttons for the top-right corner, e.g. Close when shown as a modal. */
   controls?: React.ReactNode;
 }) {
-  const origin = useOrigin();
+  const pageOrigin = useOrigin();
+  const origin = pageOrigin ? (phoneOrigin ?? pageOrigin) : "";
   const { roster, offline } = useRoster(unitId);
 
   const joinUrl = `${origin}/join?code=${joinCode}`;

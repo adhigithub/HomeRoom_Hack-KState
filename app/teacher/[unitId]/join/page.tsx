@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { query } from "@/lib/db";
+import { getPhoneOrigin } from "@/lib/publicOrigin";
 import { JoinBoard } from "./JoinBoard";
 
 // Projector screen: big join code, QR code, live roster.
@@ -25,5 +26,8 @@ async function JoinScreen({ params }: { params: Promise<{ unitId: string }> }) {
   );
   if (!unit) notFound();
 
-  return <JoinBoard unitId={unit.id} topic={unit.topic} joinCode={unit.join_code} />;
+  const phoneOrigin = await getPhoneOrigin();
+  return (
+    <JoinBoard unitId={unit.id} topic={unit.topic} joinCode={unit.join_code} phoneOrigin={phoneOrigin} />
+  );
 }

@@ -14,10 +14,12 @@ export function JoinScreenModal({
   unitId,
   topic,
   joinCode,
+  phoneOrigin,
 }: {
   unitId: string;
   topic: string;
   joinCode: string;
+  phoneOrigin?: string | null;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
@@ -61,6 +63,7 @@ export function JoinScreenModal({
               unitId={unitId}
               topic={topic}
               joinCode={joinCode}
+              phoneOrigin={phoneOrigin}
               controls={
                 <>
                   <button type="button" onClick={toggleFullscreen} className={controlClass}>
