@@ -35,6 +35,10 @@ await quiz(maya, "post", ans(postQ, () => true));                       // big g
 await quiz(alex, "post", ans(postQ, (q) => q.skill_id !== S0));         // no change
 await quiz(priya, "post", ans(postQ, (q) => q.skill_id !== S0));        // no change
 
+// Post-quizzes should have triggered a recompute on their own (no button pressed).
+const auto = await db.query("SELECT count(*)::int n FROM credits WHERE unit_id=$1", [unit.unitId]);
+console.log("auto-computed after post-quizzes:", auto.rows[0].n > 0 ? "yes" : "NO", `(${auto.rows[0].n} credit rows)`);
+
 const names: Record<string, string> = { [jordan]: "Jordan", [maya]: "Maya", [alex]: "Alex", [priya]: "Priya" };
 const exName: Record<string, string> = { [teacherEx.id]: "teacher", [jordanEx.id]: "Jordan" };
 for (const mode of ["on", "off"]) {

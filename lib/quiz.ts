@@ -1,5 +1,6 @@
 import "server-only";
 import { connection } from "next/server";
+import { recomputeQuietly } from "./creditStore";
 import { getPool } from "./db";
 import { gradeQuiz, QuizInputError, type Answer, type Phase } from "./quizGrading";
 
@@ -116,6 +117,8 @@ export async function submitQuiz(
   answers: Answer[],
 ): Promise<QuizResult | null> {
   const client = await getPool().connect();
+  let result: QuizResult | null = null;
+  let unitId: string | null = null;
   try {
     await client.query("BEGIN");
     const student = await findStudent(client, studentId);
@@ -155,13 +158,17 @@ export async function submitQuiz(
       );
     }
 
-    const result = await loadResult(client, studentId, phase);
+    result = await loadResult(client, studentId, phase);
     await client.query("COMMIT");
-    return result;
+    unitId = student.unit_id;
   } catch (err) {
     await client.query("ROLLBACK").catch(() => {});
     throw err;
   } finally {
     client.release();
   }
+
+  // A finished post-quiz is new evidence: refresh credit, board ranks and levels.
+  if (phase === "post" && unitId) await recomputeQuietly(unitId);
+  return result;
 }
