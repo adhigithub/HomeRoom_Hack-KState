@@ -48,6 +48,8 @@ Principle Based Management (PBM) is Koch's framework for running an organization
 | **Comparative Advantage** | People contribute where they're relatively strongest, and decision rights are earned | Levels are set per skill: Learner → Explainer → Mentor. A student can mentor one skill and still be learning another. |
 | **Motivation** | Reward the value created, not the activity | Credit only comes from a classmate's measured improvement above the class average. Posting, likes and volume earn nothing. |
 
+The **study coach** follows the same rules. Students can type or talk to it (ElevenLabs), but it never gives answers. It gives a hint and sends the student to the classmate explanation that has helped others most, so the classmate who explained it is still the one who earns the credit. The AI supports peer learning instead of replacing it.
+
 The teacher's page includes a **PBM tracker** that measures each dimension for the class, for example how much of the missed material the class recovered, and how many explanations were challenged and then tested against results.
 
 ---
@@ -81,7 +83,7 @@ The math lives in [`lib/credit.ts`](lib/credit.ts) as pure functions with unit t
 |---|---|---|
 | Frontend + backend | **Next.js 16** (App Router), TypeScript, Tailwind CSS v4 | One app for the screens and the API routes |
 | AI | **Groq** (`gpt-oss-120b`), with Gemini as a backup | Writes missions and quizzes, checks explanations for errors, cleans up voice transcripts. Every response is validated with zod and retried once if invalid. A hand-checked backup unit keeps the demo running if the AI is unavailable. |
-| Voice | **ElevenLabs** Scribe + text-to-speech | Students can speak an explanation instead of typing it. Anyone can tap Listen to hear one read aloud. Audio is never stored. |
+| Voice | **ElevenLabs** Scribe + text-to-speech | Students can speak an explanation instead of typing it, ask the study coach out loud, and tap Listen to hear explanations and coach replies. Audio is never stored. |
 | Database | **Tiger Data** (PostgreSQL + TimescaleDB) | 11 tables. `quiz_attempts` and `views` are hypertables, because credit depends on timing: did a student read an explanation before their post-quiz? |
 | Math display | KaTeX | Renders equations in quizzes and explanations |
 
@@ -99,6 +101,7 @@ The math lives in [`lib/credit.ts`](lib/credit.ts) as pure functions with unit t
 | Student | `/join` → `/mission/[unitId]` | Join the class and accept the mission |
 | Student | `/quiz/pre`, `/quiz/post` | The quizzes |
 | Student | `/learn/[unitId]` | A personal path through each skill's explanations |
+| Student | `/learn/[unitId]/[skillId]` | Read the best classmate explanation, or ask the **study coach** (type or talk) |
 | Mentor | `/mentor/[unitId]` | Pick the next mission |
 
 ---
