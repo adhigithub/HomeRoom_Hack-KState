@@ -136,3 +136,31 @@ CREATE INDEX IF NOT EXISTS explanation_feedback_explanation_idx
 -- mission_accepted_at is set when a student taps "I understand" on the mission screen.
 ALTER TABLE students ADD COLUMN IF NOT EXISTS is_demo boolean NOT NULL DEFAULT false;
 ALTER TABLE students ADD COLUMN IF NOT EXISTS mission_accepted_at timestamptz;
+
+-- Step 6 (credit engine). Recomputed from scratch for a unit each run
+-- (delete for the unit, then insert), using the unit's PBM setting.
+-- learner_student_id is null for PBM-off credits (upvotes have no learner).
+CREATE TABLE IF NOT EXISTS credits (
+  id                  uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  unit_id             uuid NOT NULL REFERENCES units(id) ON DELETE CASCADE,
+  helper_student_id   uuid NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  learner_student_id  uuid REFERENCES students(id) ON DELETE CASCADE,
+  skill_id            uuid NOT NULL REFERENCES skills(id) ON DELETE CASCADE,
+  amount              numeric(8, 4) NOT NULL,
+  computed_at         timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS credits_unit_helper_idx ON credits (unit_id, helper_student_id);
+
+-- Board order per skill, written by the credit engine (rank 1 = top).
+CREATE TABLE IF NOT EXISTS explanation_scores (
+  explanation_id  uuid PRIMARY KEY REFERENCES explanations(id) ON DELETE CASCADE,
+  unit_id         uuid NOT NULL REFERENCES units(id) ON DELETE CASCADE,
+  rank            int  NOT NULL,
+  score           numeric(10, 4) NOT NULL,
+  readers         int  NOT NULL,
+  lift_sum        numeric(10, 4) NOT NULL,
+  computed_at     timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS explanation_scores_unit_idx ON explanation_scores (unit_id);

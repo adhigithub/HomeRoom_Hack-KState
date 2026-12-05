@@ -69,6 +69,18 @@ export const MissionOutputSchema = MissionIdeaSchema.extend({
       }
     }
   }
+  // Same number of questions per skill in both quizzes, so pre vs post gains are fair.
+  const count = (quiz: typeof m.pre_quiz, s: string) =>
+    quiz.filter((q) => q.skill.trim().toLowerCase() === s).length;
+  for (const s of skills) {
+    if (count(m.pre_quiz, s) !== count(m.post_quiz, s)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["post_quiz"],
+        message: `"${s}" has ${count(m.pre_quiz, s)} pre-quiz questions but ${count(m.post_quiz, s)} post-quiz questions; use the same number`,
+      });
+    }
+  }
 });
 
 export type MissionOutput = z.infer<typeof MissionOutputSchema>;
@@ -117,7 +129,8 @@ Return JSON with:
 - skills: exactly 3 short skill names (3 to 6 words each) a student needs for this mission, in the order they are used.
 - pre_quiz and post_quiz: exactly 5 multiple-choice questions each.
   Each question has prompt, choices (exactly 4), answer_index (0-3) and skill (copied exactly from skills).
-  Every skill must appear in both quizzes. The two quizzes test the same skills at the same difficulty
+  Every skill must appear in both quizzes, with the same number of questions per skill in each
+  (for example 2, 2 and 1). The two quizzes test the same skills at the same difficulty
   but use different numbers, examples and wording. Exactly one choice is correct; check every answer.
   Vary which position holds the correct answer.`;
 }

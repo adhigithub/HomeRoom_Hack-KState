@@ -95,16 +95,17 @@ const SELECT_EXPLANATIONS = `
     LEFT JOIN students s  ON s.id = e.author_student_id
     LEFT JOIN levels l    ON l.student_id = e.author_student_id AND l.skill_id = e.skill_id
     LEFT JOIN explanations c ON c.id = e.challenger_of
-    LEFT JOIN students cs ON cs.id = c.author_student_id`;
+    LEFT JOIN students cs ON cs.id = c.author_student_id
+    LEFT JOIN explanation_scores es ON es.explanation_id = e.id`;
 
 /**
  * Explanations for one skill.
  * - Students see live + flagged ones, plus their own pending ones.
  * - The teacher (viewer = "teacher") sees everything except hidden, pending first.
  *
- * Ordering is provisional until the credit engine (step 6) supplies explanation_score:
- * pbm=off pins the teacher's explanation first, then most upvoted;
- * pbm=on lists oldest first (scores replace this in step 6).
+ * Order: the credit engine's saved rank (explanation_scores, computed with the unit's
+ * PBM setting) comes first. Explanations posted since the last recompute follow:
+ * pbm=off pins the teacher's first, then most upvoted; pbm=on lists oldest first.
  */
 export async function listExplanations(
   skillId: string,
@@ -117,11 +118,10 @@ export async function listExplanations(
     ? "e.status <> 'hidden'"
     : "(e.status IN ('live', 'flagged') OR (e.status = 'pending' AND e.author_student_id = $2))";
 
+  const fallback = opts.pbm ? "e.created_at" : "e.author_is_teacher DESC, e.upvotes DESC, e.created_at";
   const order = isTeacher
-    ? "(e.status = 'pending') DESC, e.created_at"
-    : opts.pbm
-      ? "e.created_at"
-      : "e.author_is_teacher DESC, e.upvotes DESC, e.created_at";
+    ? `(e.status = 'pending') DESC, es.rank NULLS LAST, ${fallback}`
+    : `es.rank NULLS LAST, ${fallback}`;
 
   const params: unknown[] = isTeacher ? [skillId] : [skillId, studentId];
   return query<Explanation>(

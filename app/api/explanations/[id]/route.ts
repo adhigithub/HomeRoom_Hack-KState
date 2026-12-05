@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { setExplanationStatus } from "@/lib/explanations";
+import { recomputeQuietly } from "@/lib/creditStore";
+import { getExplanation, getSkill, setExplanationStatus } from "@/lib/explanations";
 
 const Body = z.object({
   status: z.enum(["live", "flagged", "hidden"]),
@@ -23,5 +24,11 @@ export async function PATCH(request: Request, ctx: RouteContext<"/api/explanatio
     () => false,
   );
   if (!ok) return Response.json({ error: "Explanation not found." }, { status: 404 });
+
+  // A flag or approval changes who earns credit and who keeps their level (§5.3).
+  const explanation = await getExplanation(id);
+  const skill = explanation ? await getSkill(explanation.skill_id) : null;
+  if (skill) await recomputeQuietly(skill.unitId);
+
   return Response.json({ ok: true });
 }

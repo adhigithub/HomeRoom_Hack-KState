@@ -4,14 +4,16 @@ import Link from "next/link";
 import { useState } from "react";
 import { ExplanationCard } from "@/components/ui/ExplanationCard";
 import { ExplanationComposer, type PostResult } from "@/components/ui/ExplanationComposer";
+import { PbmSwitch } from "@/components/ui/PbmSwitch";
 import { SkillTabs } from "@/components/ui/SkillTabs";
 import { useExplanations, type ExplanationItem } from "@/lib/useExplanations";
+import { useReorderAnimation } from "@/lib/useReorderAnimation";
 
 type Skill = { id: string; name: string };
 
 const actionClass = "min-h-9 text-[14px] font-medium underline underline-offset-4";
 
-export function TeacherBoard({ unitId, skills }: { unitId: string; skills: Skill[] }) {
+export function TeacherBoard({ unitId, skills, pbmOn }: { unitId: string; skills: Skill[]; pbmOn: boolean }) {
   const [skillId, setSkillId] = useState<string | null>(skills[0]?.id ?? null);
   const [actionError, setActionError] = useState<string | null>(null);
   const { items, error, refresh } = useExplanations(skillId, "viewer=teacher");
@@ -19,6 +21,7 @@ export function TeacherBoard({ unitId, skills }: { unitId: string; skills: Skill
 
   const pending = items?.filter((e) => e.status === "pending") ?? [];
   const posted = items?.filter((e) => e.status !== "pending") ?? [];
+  const postedRef = useReorderAnimation<HTMLDivElement>(posted.map((e) => e.id));
 
   async function setStatus(id: string, status: "live" | "flagged" | "hidden") {
     setActionError(null);
@@ -85,9 +88,12 @@ export function TeacherBoard({ unitId, skills }: { unitId: string; skills: Skill
             What the class is explaining
           </h1>
         </div>
-        <Link href={`/teacher/${unitId}`} className="text-[15px] text-ink-soft underline underline-offset-4">
-          Back to unit
-        </Link>
+        <div className="flex flex-col items-end gap-3">
+          <PbmSwitch unitId={unitId} initialOn={pbmOn} onChange={refresh} />
+          <Link href={`/teacher/${unitId}`} className="text-[15px] text-ink-soft underline underline-offset-4">
+            Back to unit
+          </Link>
+        </div>
       </div>
 
       <div className="mt-6">
@@ -115,7 +121,7 @@ export function TeacherBoard({ unitId, skills }: { unitId: string; skills: Skill
 
           <section>
             <h2 className="label">Posted · {posted.length}</h2>
-            <div className="mt-4 flex flex-col gap-4">
+            <div ref={postedRef} className="mt-4 flex flex-col gap-4">
               {items === null && <p className="text-[15px] text-ink-soft">Loading…</p>}
               {items !== null && posted.length === 0 && skill && (
                 <p className="text-[15px] text-ink-soft">
@@ -123,7 +129,9 @@ export function TeacherBoard({ unitId, skills }: { unitId: string; skills: Skill
                 </p>
               )}
               {posted.map((e, i) => (
-                <ExplanationCard key={e.id} explanation={e} rank={i + 1} expanded footer={actions(e)} />
+                <div key={e.id} data-flip-id={e.id}>
+                  <ExplanationCard explanation={e} rank={i + 1} expanded footer={actions(e)} />
+                </div>
               ))}
             </div>
           </section>
