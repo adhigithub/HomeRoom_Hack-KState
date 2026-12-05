@@ -27,7 +27,7 @@ export function SolanaProof({ url, onBoard = false }: { url: string; onBoard?: b
       <span className="min-w-0 flex-1">
         <span className="block text-[15px] font-semibold leading-tight">Verified on Solana</span>
         <span className={`block text-[13px] leading-snug ${onBoard ? "text-chalk/75" : "text-ink-soft"}`}>
-          Permanent proof they earned Mentor. No names shared.
+          Permanent proof {onBoard ? "you" : "they"} earned Mentor. No names shared.
         </span>
       </span>
       <span
