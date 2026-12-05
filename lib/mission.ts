@@ -8,12 +8,25 @@ import { aiProvider, generateJson } from "./ai";
 export const QUIZ_LENGTH = 5;
 export const SKILL_COUNT = 3;
 
-const QuestionSchema = z.object({
-  prompt: z.string().min(1),
-  choices: z.array(z.string().min(1)).length(4),
-  answer_index: z.number().int().min(0).max(3),
-  skill: z.string().min(1),
-});
+// "All of the above", "Both 1 and 3" etc. make the one-right-answer key ambiguous.
+const COMBO_CHOICE = /\b(all|none) of the (above|these)\b|^both\b|^neither\b/i;
+const sameChoice = (c: string) => c.replace(/\s+/g, "").toLowerCase();
+
+const QuestionSchema = z
+  .object({
+    prompt: z.string().min(1),
+    choices: z.array(z.string().min(1)).length(4),
+    answer_index: z.number().int().min(0).max(3),
+    skill: z.string().min(1),
+  })
+  .refine((q) => !q.choices.some((c) => COMBO_CHOICE.test(c.trim())), {
+    message: 'no "all/none of the above" or "both ..." choices; write 4 separate answers',
+    path: ["choices"],
+  })
+  .refine((q) => new Set(q.choices.map(sameChoice)).size === q.choices.length, {
+    message: "the 4 choices must all be different",
+    path: ["choices"],
+  });
 
 // Real text, not a stray ": " or "N/A".
 export const isRealText = (t: string | undefined, min = 1): t is string =>
@@ -131,8 +144,12 @@ Return JSON with:
   Each question has prompt, choices (exactly 4), answer_index (0-3) and skill (copied exactly from skills).
   Every skill must appear in both quizzes, with the same number of questions per skill in each
   (for example 2, 2 and 1). The two quizzes test the same skills at the same difficulty
-  but use different numbers, examples and wording. Exactly one choice is correct; check every answer.
-  Vary which position holds the correct answer.`;
+  but use different numbers, examples and wording. Vary which position holds the correct answer.
+  Answer key rules (check each question before you finish):
+  - Exactly one choice is correct. Work the problem yourself and confirm answer_index points to it.
+  - No two choices may be equivalent (for example \\( 9 \\times 7 \\) and \\( 7 \\times 9 \\) are both right).
+  - No "all of the above", "none of the above", "both" or "neither" choices.
+  - Wrap every math expression in \\( ... \\), in prompts and in every choice, even a short one like \\( 4 \\times 6 \\).`;
 }
 
 export async function generateMission(topic: string, grade: string): Promise<MissionOutput> {

@@ -1,12 +1,15 @@
 import katex from "katex";
 import "katex/dist/katex.min.css";
+import { wrapBareLatex } from "@/lib/mathText";
 
 // Renders text that may contain LaTeX in \( ... \) (inline) or \[ ... \] (display).
 // Plain text and "$" (money) are left alone. Works in server and client components.
 
 const MATH = /\\\(([\s\S]+?)\\\)|\\\[([\s\S]+?)\\\]/g;
 
-export function MathText({ text, className }: { text: string; className?: string }) {
+export function MathText({ text: raw, className }: { text: string; className?: string }) {
+  // The AI sometimes forgets the \( \) markers ("4\times6"); wrap those first.
+  const text = wrapBareLatex(raw);
   const parts: React.ReactNode[] = [];
   let last = 0;
   for (const m of text.matchAll(MATH)) {
