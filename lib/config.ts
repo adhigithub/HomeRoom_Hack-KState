@@ -19,6 +19,8 @@ export const MENTOR_MIN_CREDITS = 10;
 // Gemini model for missions, quizzes, checks and translation.
 // Override with GEMINI_MODEL in .env.local if this one is slow or unavailable.
 export const GEMINI_MODEL = process.env.GEMINI_MODEL ?? "gemini-3.5-flash";
+// Give up on a single Gemini call after this long (then retry once / fall back).
+export const GEMINI_TIMEOUT_MS = 30_000;
 
 // Public URL used in QR codes.
 export const PUBLIC_APP_URL =

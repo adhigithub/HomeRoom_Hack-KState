@@ -1,7 +1,7 @@
 import "server-only";
 import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import { z } from "zod";
-import { GEMINI_MODEL } from "./config";
+import { GEMINI_MODEL, GEMINI_TIMEOUT_MS } from "./config";
 
 // One client per server process (same hot-reload trick as lib/db.ts).
 const globalForGemini = globalThis as unknown as { gemini?: GoogleGenAI };
@@ -41,6 +41,7 @@ export async function generateJson<T>(
           systemInstruction: opts.system,
           temperature: opts.temperature ?? 0.7,
           responseMimeType: "application/json",
+          httpOptions: { timeout: GEMINI_TIMEOUT_MS },
           responseJsonSchema: jsonSchema,
           ...(opts.thinking ? { thinkingConfig: { thinkingLevel: opts.thinking } } : {}),
         },
