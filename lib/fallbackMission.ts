@@ -1,6 +1,7 @@
 import type { MissionOutput } from "./mission";
 
-// Hand-checked arc length unit (HomeRoom.md §9, §12), set in the present day. Used when Gemini is
+// Hand-checked arc length unit (HomeRoom.md §9, §12). Mission is the big idea; the quiz keeps the
+// coaster example. Used when Gemini is
 // down or slow during the demo, so "Arc length" always produces a mission.
 // Answers: L = ∫₀¹² √(1 + x/4) dx = 56/3 ≈ 18.67 → ≈ 186.7 m ≈ $93,300.
 
@@ -9,37 +10,37 @@ const SQUARE = "Find and square f'(x)";
 const EVALUATE = "Evaluate the integral";
 
 export const ARC_LENGTH_FALLBACK: MissionOutput = {
-  mission_title: "Price the track for a new coaster",
+  mission_title: "Measure the true length of a curve",
   who_it_helps:
-    "A theme park's ride engineers, who have to order the steel track before construction can start.",
+    "Engineers, builders, designers and animators who work with curved paths and have to know how long they really are.",
   why_it_matters:
-    "The hill follows \\( y = \\tfrac{1}{3}x^{3/2} \\) from \\( x = 0 \\) to \\( x = 12 \\) (in tens of meters), and track costs $500 per meter. The curve is about 187 m long, close to $93,300. Order by the 120 m straight-line distance and the build stops about 67 m short, roughly $33,000 of missing track.",
+    "Roads, cables, roller coaster tracks and animation paths all curve. Their true length, not the straight-line distance, decides how much material to buy, what it costs and how long a trip takes.",
   why_it_matters_to_you:
-    "Game engines use this same calculation to move a character or camera along a curved path at a steady speed, and ride, road and drone-route designers run it every day.",
+    "Every route length in a map app and every character gliding smoothly along a curve in a game comes from adding up a curve this way.",
   three_alternatives: [
     {
-      mission_title: "Plan an e-bike delivery route",
-      who_it_helps: "A local food delivery co-op whose riders use e-bikes with limited battery range.",
+      mission_title: "Find how far something really travels",
+      who_it_helps: "Coaches, delivery planners and anyone tracking movement along a winding route.",
       why_it_matters:
-        "Battery range is measured along the actual road. A winding hill route is longer than the straight line on the map, and a rider who plans by the map can run out of charge mid-delivery.",
+        "A runner on a curved trail, a drone on a bending flight path and a bike on a hilly road all cover more ground than the straight line between start and finish.",
       why_it_matters_to_you:
-        "Every map app that tells you how far a ride or run is adds up a curved route this way.",
+        "Your running app and your phone's step counter estimate the distance you cover along curved paths.",
     },
     {
-      mission_title: "Run fiber internet to a rural school",
-      who_it_helps: "Students and teachers at a rural school still waiting on fast, reliable internet.",
+      mission_title: "Compare curved and straight-line distances",
+      who_it_helps: "Planners and builders deciding between routes, cables and designs.",
       why_it_matters:
-        "The cable follows the hills, not a straight line. Order by the straight-line distance and the crew runs out of cable before reaching the school, and the install waits on a second order.",
+        "Knowing how much longer a curve is than a straight line tells you when a shortcut is worth it and how much extra material a curved design needs.",
       why_it_matters_to_you:
-        "The video calls, games and streams you use every day run over cable someone had to measure along a curve.",
+        "You make this trade-off yourself whenever you pick between a short steep path and a longer winding one.",
     },
     {
-      mission_title: "Keep a game character's speed steady",
-      who_it_helps: "Players of an indie platformer where the character speeds up and slows down on curved ramps.",
+      mission_title: "Move at a steady speed along a curve",
+      who_it_helps: "Animators, game developers and robotics engineers who move things along curved paths.",
       why_it_matters:
-        "Moving the character by equal steps in \\( x \\) makes it rush along steep parts of a ramp. Stepping by equal arc length keeps its speed the same everywhere, so the game feels fair.",
+        "Stepping evenly in x makes an object rush through steep parts of a curve. Stepping by equal arc length keeps its speed the same everywhere.",
       why_it_matters_to_you:
-        "If you ever build a game, this is how objects move smoothly along curved paths.",
+        "Smooth camera moves in films and games, and robot arms that don't jerk, rely on this idea.",
     },
   ],
   skills: [SETUP, SQUARE, EVALUATE],

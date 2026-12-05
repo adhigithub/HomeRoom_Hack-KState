@@ -77,33 +77,36 @@ function missionPrompt(topic: string, grade: string): string {
   return `Turn this school topic into a mission for ${grade} students.
 Topic: ${topic}
 
-The mission is to learn this topic and use it to help real people today. Students complete it by
-mastering the 3 skills below, so the mission must need exactly what the topic teaches.
+The mission is the big idea of the topic, stated as a goal students reach by mastering the 3 skills below.
+Keep it at the level of the idea, not one narrow job or scenario: name what the topic lets people
+understand or do, then show why that matters today with a few everyday examples.
 Do not turn it into building an app, game, website or product unless the topic itself is about building one.
 
-Connect the topic to the present day through what it explains or lets you do now:
-- Math and science: a real calculation or decision people make today, with realistic numbers.
-- History and social studies: use the past to understand or act on a present-day question
-  (a civic decision, a debate, a local issue, a pattern that repeats today).
-- English and languages: communicate something that matters to a real audience.
-- Other subjects: the real situation today where this knowledge changes what someone does.
+Connect the idea to the present day in a way that fits the subject:
+- Math and science: what this lets people measure, predict or decide today.
+- History and social studies: what the past explains about how people and power work today.
+- English and languages: what this lets you understand or say better today.
 Avoid dated textbook settings (trains leaving stations, fencing a farmer's field, ladders against walls).
 
-Examples of the right shape:
-- Arc length: "Price the track for a new coaster" (ride engineers must order the right length of steel).
-- The American Revolution: "Brief the town council on taxation without representation" (residents
-  debating a new local fee, using how colonists argued and organized against the Stamp Act).
+Examples of the right level:
+- Arc length: "Measure the true length of a curve". Why it matters: roads, cables, coaster tracks and
+  animation paths all curve, and their real length decides cost, materials and timing.
+- The American Revolution: "Understand how ordinary people changed their government". Why it matters:
+  debates about taxes, representation and protest still shape elections and laws today.
+- Photosynthesis: "Trace how plants turn light into food". Why it matters: it feeds almost every food
+  chain, sets crop yields and pulls carbon dioxide out of the air.
 
 Return JSON with:
-- mission_title: short and concrete, an action students take (not a product they build).
-- who_it_helps: one sentence naming the real people today who benefit from the student understanding this.
-- why_it_matters: one or two sentences on the real stakes today, with specifics (numbers, dates, places
-  or consequences), and what goes wrong without this understanding.
-- why_it_matters_to_you: one sentence addressed to the student as "you": where this understanding shows
-  up in their own life now (as a citizen, voter, consumer, reader, team member) or in a job they could have.
-  Specific and true, no hype.
-- three_alternatives: 3 other present-day missions for the same topic, same rules, each with mission_title,
-  who_it_helps, why_it_matters and why_it_matters_to_you.
+- mission_title: 4 to 9 words in sentence case (only the first word and names capitalized), the big idea as
+  a goal, starting with a verb. Not a single job, place or product.
+- who_it_helps: one sentence naming the kinds of people today who rely on this understanding (broad groups,
+  not one organization).
+- why_it_matters: one or two sentences on why this idea matters today, with 2 or 3 varied everyday examples.
+  Concrete, but not one detailed scenario.
+- why_it_matters_to_you: one sentence addressed to the student as "you": where this shows up in their own
+  life now (as a citizen, consumer, reader, player, team member) or later. True and specific, no hype.
+- three_alternatives: 3 other missions for the same topic at the same level, each a different angle on
+  the idea, with mission_title, who_it_helps, why_it_matters and why_it_matters_to_you.
 - skills: exactly 3 short skill names (3 to 6 words each) a student needs for this mission, in the order they are used.
 - pre_quiz and post_quiz: exactly 5 multiple-choice questions each.
   Each question has prompt, choices (exactly 4), answer_index (0-3) and skill (copied exactly from skills).
