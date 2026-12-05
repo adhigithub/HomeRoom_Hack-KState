@@ -43,7 +43,7 @@ async function UnitOverview({ params }: { params: Promise<{ unitId: string }> })
             </p>
             <h1 className="mt-1 font-display text-[36px] font-semibold leading-tight">{unit.topic}</h1>
           </div>
-          <ButtonLink href={`/teacher/${unit.unitId}/join`}>Show join screen</ButtonLink>
+          <ButtonLink href={`/teacher/units/${unit.unitId}/join`}>Show join screen</ButtonLink>
         </div>
 
         <div className="mt-8">
