@@ -35,6 +35,11 @@
   .teal .col { gap: 8px; }
   .teal .card.dashed h3 { font-size: 23px; }
   .teal .card.dashed p { font-size: 18px; }
+  .pink .card { padding: 6px 14px 8px; }
+  .pink .card h3 { font-size: 26px; }
+  .pink .card p { font-size: 20px; margin-top: 2px; }
+  .pink .col { gap: 8px; }
+  .pink .banner { margin-top: 6px; }
   .banner { margin-top: 12px; display: inline-flex; align-items: center; gap: 8px; background: #c2369b; color: #fff; border-radius: 10px; padding: 3px 10px; font-size: 18px; white-space: nowrap; }
   .blue   { --c: #2a6ae0; --f: #cfe3fc; --t: #1d5ed6; }
   .purple { --c: #7a3ee4; --f: #ebe0fc; --t: #6a2ed8; }
@@ -128,8 +133,11 @@
 <div class="group pink rough" style="left:230px;top:750px;width:330px;height:310px"></div>
 <div class="group pink" style="left:230px;top:750px;width:330px;height:310px;background:none;border-color:transparent">
   <div class="name">Solana</div>
-  <div class="card"><h3>Next unit</h3><p>The Mentor picks the next mission. Their Mentor proof is saved on-chain</p>
-    <span class="banner">✓ Verified on the Solana blockchain</span>
+  <div class="col">
+    <div class="card"><h3>Mentor proof</h3><p>Proof they earned Mentor is stored on-chain</p></div>
+    <div class="card"><h3>Next unit</h3><p>The Mentor picks the next mission, and the pick is recorded on-chain</p>
+      <span class="banner">✓ Verified on the Solana blockchain</span>
+    </div>
   </div>
 </div>
 
