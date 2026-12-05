@@ -1,0 +1,133 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { useSearchParams } from "next/navigation";
+import { DISPLAY_NAME_MAX, JOIN_CODE_LENGTH } from "@/lib/config";
+import { normalizeJoinCode } from "@/lib/joinCode";
+import {
+  clearStudentSession,
+  saveStudentSession,
+  useStudentSession,
+} from "@/lib/studentSession";
+
+const inputClass =
+  "mt-2 block h-12 w-full rounded border border-rule bg-card px-3 text-[16px] text-ink";
+
+export function JoinForm() {
+  const searchParams = useSearchParams();
+  const codeFromUrl = normalizeJoinCode(searchParams.get("code") ?? "");
+  const session = useStudentSession();
+
+  const [code, setCode] = useState(codeFromUrl);
+  const [name, setName] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  // Already joined this unit on this phone (e.g. after a refresh): don't join twice.
+  const alreadyJoined =
+    session && (!codeFromUrl || session.joinCode === codeFromUrl) ? session : null;
+
+  if (alreadyJoined) {
+    return (
+      <section>
+        <p className="label">You&apos;re in</p>
+        <h1 className="mt-2 font-display text-[32px] font-semibold leading-tight">
+          Welcome, {alreadyJoined.name}.
+        </h1>
+        <p className="mt-3 text-[16px] text-ink-soft">
+          Keep this page open. Your teacher will start the pre-quiz.
+        </p>
+        <div className="mt-8 rounded border border-rule bg-card p-4">
+          <p className="label">Join code</p>
+          <p className="mt-1 font-mono text-[20px] tracking-[0.12em]">{alreadyJoined.joinCode}</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => clearStudentSession()}
+          className="mt-8 text-[15px] text-ink-soft underline underline-offset-4"
+        >
+          Not {alreadyJoined.name}? Join with a different name
+        </button>
+      </section>
+    );
+  }
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/join", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ joinCode: code, name }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error ?? "Couldn't join. Try again.");
+        return;
+      }
+      saveStudentSession({
+        studentId: data.studentId,
+        unitId: data.unitId,
+        name: name.trim().replace(/\s+/g, " "),
+        joinCode: normalizeJoinCode(code),
+      });
+    } catch {
+      setError("No connection. Check your Wi-Fi and try again.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit} noValidate>
+      <h1 className="font-display text-[32px] font-semibold leading-tight">Join the class</h1>
+      <p className="mt-2 text-[16px] text-ink-soft">
+        Use the name your class knows you by. No account needed.
+      </p>
+
+      <label className="mt-8 block">
+        <span className="label">Join code</span>
+        <input
+          className={`${inputClass} font-mono uppercase tracking-[0.12em]`}
+          value={code}
+          onChange={(e) => setCode(e.target.value)}
+          maxLength={JOIN_CODE_LENGTH + 2}
+          autoCapitalize="characters"
+          autoComplete="off"
+          autoCorrect="off"
+          spellCheck={false}
+          required
+        />
+      </label>
+
+      <label className="mt-6 block">
+        <span className="label">Your name</span>
+        <input
+          className={inputClass}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          maxLength={DISPLAY_NAME_MAX}
+          autoComplete="off"
+          autoFocus={Boolean(codeFromUrl)}
+          required
+        />
+      </label>
+
+      {error && (
+        <p role="alert" className="mt-4 text-[15px] text-redpen">
+          {error}
+        </p>
+      )}
+
+      <button
+        type="submit"
+        disabled={submitting}
+        className="mt-8 h-12 w-full rounded-sm bg-board text-[16px] font-medium text-chalk disabled:opacity-60"
+      >
+        {submitting ? "Joining…" : "Join"}
+      </button>
+    </form>
+  );
+}
