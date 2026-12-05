@@ -58,7 +58,7 @@ export function CreditFlow({ unitId }: { unitId: string }) {
         ) : shown.length === 0 ? (
           <p className="py-3 text-[15px] text-ink-soft">
             Examples show up here after a student reads a classmate&apos;s explanation and takes the post-quiz.
-            To see it now, use &ldquo;Add demo classmates&rdquo; above.
+            To see it now, use &ldquo;Simulate AI Students&rdquo; above.
           </p>
         ) : (
           <ul className="divide-y divide-rule">

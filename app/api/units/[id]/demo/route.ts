@@ -19,7 +19,7 @@ export async function POST(_request: Request, ctx: RouteContext<"/api/units/[id]
     return Response.json(await addDemoData(unitId), { status: 201 });
   } catch (err) {
     console.error("[demo] add failed:", err);
-    return Response.json({ error: "Couldn't write the demo explanations. Wait a minute and try again." }, { status: 502 });
+    return Response.json({ error: "Couldn't simulate AI students. Wait a minute and try again." }, { status: 502 });
   }
 }
 

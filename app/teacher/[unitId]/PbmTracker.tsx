@@ -96,7 +96,7 @@ export function PbmTracker({ unitId }: { unitId: string }) {
         </div>
         <span className="font-mono text-[13px] text-ink-soft">
           {n} student{n === 1 ? "" : "s"}
-          {s?.demoStudents ? ` · ${s.demoStudents} demo` : ""}
+          {s?.demoStudents ? ` · ${s.demoStudents} AI` : ""}
         </span>
       </header>
 
@@ -123,13 +123,12 @@ export function PbmTracker({ unitId }: { unitId: string }) {
       )}
 
       <footer className="flex flex-wrap items-center gap-3 border-t border-rule px-5 py-4">
-        <span className="text-[14px] text-ink-soft">Demo:</span>
         <Button variant="secondary" disabled={busy !== null} onClick={() => demo("add")}>
-          {busy === "add" ? "Writing demo explanations…" : s?.demoStudents ? "Refresh demo classmates" : "Add demo classmates"}
+          {busy === "add" ? "Simulating AI students…" : "Simulate AI Students"}
         </Button>
         {Boolean(s?.demoStudents) && (
           <Button variant="secondary" disabled={busy !== null} onClick={() => demo("remove")}>
-            {busy === "remove" ? "Removing…" : "Remove demo data"}
+            {busy === "remove" ? "Removing…" : "Remove AI students"}
           </Button>
         )}
         {error && (
