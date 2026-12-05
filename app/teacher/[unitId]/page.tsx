@@ -49,6 +49,9 @@ async function UnitOverview({ params }: { params: Promise<{ unitId: string }> })
             <h1 className="mt-1 font-display text-[36px] font-semibold leading-tight">{unit.topic}</h1>
           </div>
           <div className="flex flex-wrap gap-3">
+            <ButtonLink href={`/teacher/${unit.unitId}/results`} variant="secondary">
+              Results
+            </ButtonLink>
             <ButtonLink href={`/teacher/${unit.unitId}/board`} variant="secondary">
               Explanation board
             </ButtonLink>
