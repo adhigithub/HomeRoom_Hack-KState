@@ -1,11 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Mic } from "lucide-react";
+import { Check, Loader2, Mic } from "lucide-react";
 import { VOICE_MAX_SECONDS } from "@/lib/config";
+import { AudioBars } from "./AudioBars";
 
 // Voice button (§15.6): hold to talk, square with 6px radius, board fill, mic + label.
-// While recording: redpen dot + mm:ss in mono. No waveform. Stops itself at 60 s.
+// While recording: redpen dot, live mic level bars (real input, so students see they're
+// heard), mm:ss, and a thin line filling toward the 60 s limit. After release, the three
+// real stages in order: ElevenLabs transcribes, the AI cleans it up, then checks it.
 // The recording goes straight to the server and is never saved there (§10).
 
 export type VoiceResult = {
@@ -23,6 +26,14 @@ const MIME_TYPES = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/
 const MIN_MS = 1500;
 
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+
+// The server does these in this order in one request; we advance the labels on a
+// typical timing and hold on the last until it answers.
+const STAGES = [
+  { label: "Transcribing with ElevenLabs", afterMs: 0 },
+  { label: "Cleaning up your words", afterMs: 2500 },
+  { label: "Checking it's correct", afterMs: 4500 },
+];
 
 export function VoiceRecorder({
   skillId,
@@ -46,6 +57,9 @@ export function VoiceRecorder({
   const startedAt = useRef(0);
   const wantStop = useRef(false);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const audioCtx = useRef<AudioContext | null>(null);
+  const [analyser, setAnalyser] = useState<AnalyserNode | null>(null);
+  const [stage, setStage] = useState(0);
 
   // Mic access needs a secure page (https or localhost).
   useEffect(() => {
@@ -61,6 +75,9 @@ export function VoiceRecorder({
     timer.current = null;
     stream.current?.getTracks().forEach((t) => t.stop());
     stream.current = null;
+    audioCtx.current?.close().catch(() => {});
+    audioCtx.current = null;
+    setAnalyser(null);
   }
 
   async function start() {
@@ -81,6 +98,19 @@ export function VoiceRecorder({
       setPhase("idle");
       setError("Hold the button down while you talk.");
       return;
+    }
+
+    // Live level meter from the same mic stream (nothing is recorded by this part).
+    try {
+      const ctx = new AudioContext();
+      const node = ctx.createAnalyser();
+      node.fftSize = 64;
+      node.smoothingTimeConstant = 0.6;
+      ctx.createMediaStreamSource(stream.current).connect(node);
+      audioCtx.current = ctx;
+      setAnalyser(node);
+    } catch {
+      // No meter is fine; recording still works.
     }
 
     const mimeType = MIME_TYPES.find((t) => MediaRecorder.isTypeSupported(t));
@@ -116,6 +146,8 @@ export function VoiceRecorder({
     }
 
     setPhase("sending");
+    setStage(0);
+    const stageTimers = STAGES.slice(1).map((st, i) => setTimeout(() => setStage(i + 1), st.afterMs));
     const form = new FormData();
     form.append("audio", new Blob(chunks.current, { type: mimeType }));
     form.append("skillId", skillId);
@@ -131,6 +163,7 @@ export function VoiceRecorder({
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't post your recording. Try again.");
     } finally {
+      stageTimers.forEach(clearTimeout);
       setPhase("idle");
     }
   }
@@ -145,11 +178,37 @@ export function VoiceRecorder({
 
   const recording = phase === "recording";
 
+  if (phase === "sending") {
+    return (
+      <div className="rounded bg-board px-4 py-4 text-chalk" role="status" aria-live="polite">
+        <ol className="flex flex-col gap-2.5">
+          {STAGES.map((st, i) => (
+            <li
+              key={st.label}
+              className={`flex items-center gap-3 text-[15px] transition-opacity duration-300 ${i > stage ? "opacity-40" : ""}`}
+            >
+              <span className="flex size-5 items-center justify-center">
+                {i < stage ? (
+                  <Check size={18} strokeWidth={2} className="text-pencil" aria-hidden />
+                ) : i === stage ? (
+                  <Loader2 size={18} strokeWidth={1.5} className="animate-spin" aria-hidden />
+                ) : (
+                  <span className="size-1.5 rounded-full bg-chalk/60" />
+                )}
+              </span>
+              {st.label}
+            </li>
+          ))}
+        </ol>
+      </div>
+    );
+  }
+
   return (
     <div>
       <button
         type="button"
-        disabled={phase === "sending" || supported === null}
+        disabled={supported === null}
         onPointerDown={(e) => {
           e.currentTarget.setPointerCapture(e.pointerId);
           start();
@@ -166,19 +225,31 @@ export function VoiceRecorder({
           if (e.key === " " || e.key === "Enter") stop();
         }}
         onContextMenu={(e) => e.preventDefault()}
-        className="flex h-16 w-full touch-none select-none items-center justify-center gap-3 rounded bg-board text-[16px] font-medium text-chalk disabled:opacity-60"
+        className={`relative flex h-16 w-full touch-none select-none items-center justify-center gap-3 overflow-hidden rounded bg-board text-[16px] font-medium text-chalk transition-transform duration-150 disabled:opacity-60 ${
+          recording ? "scale-[0.98]" : ""
+        }`}
         aria-label={recording ? "Recording. Release to send." : "Hold to explain, up to 60 seconds"}
       >
         {recording ? (
           <>
-            <span className="size-3 rounded-full bg-redpen" aria-hidden />
+            <span className="relative flex size-3" aria-hidden>
+              <span className="absolute inline-flex size-full animate-ping rounded-full bg-redpen opacity-60 motion-reduce:hidden" />
+              <span className="relative inline-flex size-3 rounded-full bg-redpen" />
+            </span>
+            <AudioBars analyser={analyser} />
             <span className="font-mono">{mmss(seconds)}</span>
             <span>Release to send</span>
+            <span
+              className="absolute bottom-0 left-0 h-[3px] bg-pencil transition-[width] duration-300 ease-linear"
+              style={{ width: `${(seconds / VOICE_MAX_SECONDS) * 100}%` }}
+              aria-hidden
+            />
           </>
-        ) : phase === "sending" ? (
-          "Writing up what you said…"
         ) : phase === "starting" ? (
-          "Starting the mic…"
+          <>
+            <Loader2 size={20} strokeWidth={1.5} className="animate-spin" aria-hidden />
+            Starting the mic…
+          </>
         ) : (
           <>
             <Mic size={20} strokeWidth={1.5} aria-hidden />
@@ -186,8 +257,9 @@ export function VoiceRecorder({
           </>
         )}
       </button>
+      <p className="mt-1.5 text-right text-[12px] text-ink-soft">Speech to text by ElevenLabs</p>
       {error && (
-        <p role="alert" className="mt-2 text-[14px] text-redpen">
+        <p role="alert" className="mt-1 text-[14px] text-redpen">
           {error}
         </p>
       )}
