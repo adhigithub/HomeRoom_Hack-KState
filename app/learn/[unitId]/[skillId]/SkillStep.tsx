@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft } from "lucide-react";
+import { CoachPanel } from "@/components/ui/CoachPanel";
 import { ExplanationComposer, type PostResult } from "@/components/ui/ExplanationComposer";
 import { LevelBadge } from "@/components/ui/LevelBadge";
 import { ListenButtons } from "@/components/ui/ListenButtons";
@@ -185,6 +186,27 @@ function LearnStep({
     else setIndex((i) => i + 1);
   }
 
+  // Study coach under the explanation: "Read Priya's explanation" jumps to it here,
+  // so the effect above logs the view and Priya can earn credit.
+  const withCoach = (node: React.ReactNode) => (
+    <>
+      {node}
+      <div className="mt-8">
+        <CoachPanel
+          skillId={skillId}
+          studentId={studentId}
+          voiceEnabled={voiceEnabled}
+          onOpenExplanation={(id) => {
+            const i = queue?.findIndex((e) => e.id === id) ?? -1;
+            if (i < 0) return;
+            setIndex(i);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+        />
+      </div>
+    </>
+  );
+
   if (error) return <p className="text-[15px] text-redpen">{error}</p>;
   if (!queue) return <p className="text-[15px] text-ink-soft">Finding the best explanation…</p>;
 
@@ -203,7 +225,7 @@ function LearnStep({
   }
 
   if (queue.length === 0) {
-    return (
+    return withCoach(
       <div>
         <p className="text-[16px]">No one has explained this yet.</p>
         <p className="mt-2 text-[15px] text-ink-soft">Check back in a minute, or ask your teacher.</p>
@@ -215,7 +237,7 @@ function LearnStep({
   }
 
   if (!current) {
-    return (
+    return withCoach(
       <div>
         <p className="text-[16px]">That&apos;s every explanation for this skill so far.</p>
         <p className="mt-2 text-[15px] text-ink-soft">
@@ -228,7 +250,7 @@ function LearnStep({
     );
   }
 
-  return (
+  return withCoach(
     <div>
       <article className="rounded border border-rule bg-card p-5">
         <header className="flex items-center gap-2">
