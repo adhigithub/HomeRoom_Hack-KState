@@ -1,4 +1,5 @@
 import "server-only";
+import { connection } from "next/server";
 import type { PoolClient } from "pg";
 import { getPool } from "./db";
 import { generateJoinCode } from "./joinCode";
@@ -40,6 +41,7 @@ const toMission = (m: MissionIdea): Mission => ({
 });
 
 const JOIN_CODE_ATTEMPTS = 8;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function insertUnitRow(
   client: PoolClient,
@@ -142,6 +144,8 @@ export async function createUnit(
 
 /** Loads a unit with its mission, skills and both quizzes. Null if not found. */
 export async function getUnit(unitId: string): Promise<UnitDetail | null> {
+  if (!UUID.test(unitId)) return null;
+  await connection(); // live data: never prerender
   const pool = getPool();
   const { rows: units } = await pool.query<{
     id: string;
