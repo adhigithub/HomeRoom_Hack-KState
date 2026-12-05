@@ -49,10 +49,13 @@ export function JoinBoard({
   unitId,
   topic,
   joinCode,
+  controls,
 }: {
   unitId: string;
   topic: string;
   joinCode: string;
+  /** Extra buttons for the top-right corner, e.g. Close when shown as a modal. */
+  controls?: React.ReactNode;
 }) {
   const origin = useOrigin();
   const { roster, offline } = useRoster(unitId);
@@ -63,9 +66,12 @@ export function JoinBoard({
 
   return (
     <div className="mx-auto flex w-full max-w-[1400px] flex-1 flex-col px-12 py-10">
-      <header className="flex items-baseline justify-between border-b border-chalk/20 pb-4">
+      <header className="flex items-center justify-between gap-6 border-b border-chalk/20 pb-4">
         <Wordmark className="text-[28px]" />
-        <span className="text-[20px] text-chalk/80">{topic}</span>
+        <div className="flex items-center gap-6">
+          <span className="text-[20px] text-chalk/80">{topic}</span>
+          {controls}
+        </div>
       </header>
 
       <section className="mt-12 grid grid-cols-[1fr_auto] items-center gap-16">

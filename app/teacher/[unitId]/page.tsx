@@ -1,10 +1,10 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ButtonLink } from "@/components/ui/Button";
 import { MathText } from "@/components/ui/MathText";
 import { MissionCard } from "@/components/ui/MissionCard";
 import { TeacherHeader } from "@/components/ui/TeacherHeader";
 import { getUnit, type Question, type Skill } from "@/lib/units";
+import { JoinScreenModal } from "./join/JoinScreenModal";
 
 // Teacher's unit page: mission, skills, quiz preview, link to the join screen.
 
@@ -43,7 +43,7 @@ async function UnitOverview({ params }: { params: Promise<{ unitId: string }> })
             </p>
             <h1 className="mt-1 font-display text-[36px] font-semibold leading-tight">{unit.topic}</h1>
           </div>
-          <ButtonLink href={`/teacher/${unit.unitId}/join`}>Show join screen</ButtonLink>
+          <JoinScreenModal unitId={unit.unitId} topic={unit.topic} joinCode={unit.joinCode} />
         </div>
 
         <div className="mt-8">
