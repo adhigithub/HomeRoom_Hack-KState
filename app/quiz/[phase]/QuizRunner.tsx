@@ -128,7 +128,9 @@ export function QuizRunner({ phase }: { phase: Phase }) {
             </Link>
           </>
         )}
-        {state.status === "done" && <Results result={state.result} pre={preResult} />}
+        {state.status === "done" && (
+          <Results result={state.result} pre={preResult} unitId={session.unitId} />
+        )}
         {state.status === "open" && (
           <QuizForm
             phase={phase}
@@ -284,7 +286,15 @@ function QuizForm({
   );
 }
 
-function Results({ result, pre }: { result: QuizResult; pre: QuizResult | null }) {
+function Results({
+  result,
+  pre,
+  unitId,
+}: {
+  result: QuizResult;
+  pre: QuizResult | null;
+  unitId: string;
+}) {
   const preBySkill = new Map(pre?.skills.map((s) => [s.skillId, s]) ?? []);
   const showChange = result.phase === "post" && pre;
 
@@ -337,6 +347,12 @@ function Results({ result, pre }: { result: QuizResult; pre: QuizResult | null }
           })}
         </tbody>
       </table>
+
+      {result.phase === "pre" && (
+        <Link href={`/learn/${unitId}`} className={primaryButton + " mt-8"}>
+          Now learn from your classmates
+        </Link>
+      )}
     </div>
   );
 }

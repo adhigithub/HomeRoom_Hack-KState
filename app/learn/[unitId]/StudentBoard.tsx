@@ -155,6 +155,19 @@ export function StudentBoard({ unitId, topic, skills }: { unitId: string; topic:
             />
           </div>
         )}
+
+        <section className="mt-10 border-t border-rule pt-6">
+          <p className="label">Next step</p>
+          <p className="mt-1 text-[15px] text-ink-soft">
+            When you&apos;ve read enough to feel ready, take the post-quiz. It shows how much you improved.
+          </p>
+          <Link
+            href="/quiz/post"
+            className="mt-4 flex h-12 w-full items-center justify-center rounded-sm bg-board text-[16px] font-medium text-chalk"
+          >
+            Take the post-quiz
+          </Link>
+        </section>
       </main>
     </>
   );
