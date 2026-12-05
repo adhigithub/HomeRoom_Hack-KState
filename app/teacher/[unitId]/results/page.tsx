@@ -7,6 +7,7 @@ import { LiveRefresh } from "@/components/ui/LiveRefresh";
 import { TeacherHeader } from "@/components/ui/TeacherHeader";
 import { query } from "@/lib/db";
 import { getResults, type Results, type SkillResult, type StudentResult } from "@/lib/results";
+import { GrowthChart } from "./GrowthChart";
 
 // Results (step 7, teacher): how the class did after the post-quiz, in plain language,
 // with each number tied to a PBM dimension so the story is easy to tell.
@@ -50,6 +51,7 @@ async function ResultsView({ params }: { params: Promise<{ unitId: string }> }) 
         </div>
 
         <Headline r={r} />
+        <GrowthChart students={r.students} classPre={r.totals.prePct} classPost={r.totals.postPct} />
         <PbmLens r={r} />
         <Skills skills={r.skills} />
         <Students students={r.students} />
