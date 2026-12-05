@@ -36,8 +36,14 @@ export function JoinForm() {
           Welcome, {alreadyJoined.name}.
         </h1>
         <p className="mt-3 text-[16px] text-ink-soft">
-          Keep this page open. Your teacher will start the pre-quiz.
+          Start with the pre-quiz when your teacher says go. It&apos;s 5 questions and isn&apos;t graded.
         </p>
+        <Link
+          href="/quiz/pre"
+          className="mt-6 flex h-12 w-full items-center justify-center rounded-sm bg-board text-[16px] font-medium text-chalk"
+        >
+          Start the pre-quiz
+        </Link>
         <div className="mt-8 rounded border border-rule bg-card p-4">
           <p className="label">Join code</p>
           <p className="mt-1 font-mono text-[20px] tracking-[0.12em]">{alreadyJoined.joinCode}</p>

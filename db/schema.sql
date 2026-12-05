@@ -49,6 +49,30 @@ CREATE TABLE IF NOT EXISTS questions (
 CREATE INDEX IF NOT EXISTS questions_unit_phase_idx
   ON questions (unit_id, phase, position);
 
+-- Steps 3 + 5 (quizzes): one row per student, skill and phase.
+-- score = correct / total for that skill (0 to 1). Time-series: a TimescaleDB
+-- hypertable on taken_at, so the dashboard can chart class gain over time.
+-- Hypertables need the time column in every unique key, so the primary key is
+-- (id, taken_at); "one attempt per phase" is enforced in lib/quiz.ts.
+CREATE TABLE IF NOT EXISTS quiz_attempts (
+  id            uuid NOT NULL DEFAULT gen_random_uuid(),
+  student_id    uuid NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  skill_id      uuid NOT NULL REFERENCES skills(id) ON DELETE CASCADE,
+  phase         text NOT NULL CHECK (phase IN ('pre', 'post')),
+  correct       int  NOT NULL CHECK (correct >= 0),
+  total         int  NOT NULL CHECK (total > 0),
+  score         numeric(5, 4) NOT NULL CHECK (score BETWEEN 0 AND 1),
+  taken_at      timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (id, taken_at)
+);
+
+SELECT create_hypertable('quiz_attempts', by_range('taken_at'), if_not_exists => TRUE);
+
+CREATE INDEX IF NOT EXISTS quiz_attempts_student_idx
+  ON quiz_attempts (student_id, phase, taken_at DESC);
+CREATE INDEX IF NOT EXISTS quiz_attempts_skill_idx
+  ON quiz_attempts (skill_id, phase, taken_at DESC);
+
 -- Step 4 (explanation board). author_student_id is null for the teacher's own.
 -- status: pending (Learner, awaiting teacher) | live | flagged (shown with reason) | hidden.
 CREATE TABLE IF NOT EXISTS explanations (
