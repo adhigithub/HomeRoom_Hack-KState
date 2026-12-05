@@ -22,12 +22,15 @@ async function Board({ params }: { params: Promise<{ unitId: string }> }) {
   const { unitId } = await params;
   const unit = await getUnitSkills(unitId);
   if (!unit) notFound();
-  const [row] = await query<{ join_code: string }>("SELECT join_code FROM units WHERE id = $1", [unitId]);
+  const [row] = await query<{ join_code: string; pbm_on: boolean }>(
+    "SELECT join_code, pbm_on FROM units WHERE id = $1",
+    [unitId],
+  );
 
   return (
     <>
       <TeacherHeader unitName={unit.topic} joinCode={row?.join_code} />
-      <TeacherBoard unitId={unitId} skills={unit.skills} />
+      <TeacherBoard unitId={unitId} skills={unit.skills} pbmOn={row?.pbm_on ?? true} />
     </>
   );
 }
