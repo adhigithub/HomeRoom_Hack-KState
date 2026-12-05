@@ -16,6 +16,10 @@ export const MASTERY_SCORE = 0.8;
 export const EXPLAINER_MIN_CREDITS = 3;
 export const MENTOR_MIN_CREDITS = 10;
 
+// Gemini model for missions, quizzes, checks and translation.
+// Override with GEMINI_MODEL in .env.local if this one is slow or unavailable.
+export const GEMINI_MODEL = process.env.GEMINI_MODEL ?? "gemini-3.5-flash";
+
 // Public URL used in QR codes.
 export const PUBLIC_APP_URL =
   process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
