@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- quick test script reading loose JSON */
 // End-to-end check of steps 1-6 through the real APIs (needs the dev server running).
 // Run: npm run e2e:credit   (BASE_URL defaults to http://localhost:3000)
 import { Client } from "pg";
