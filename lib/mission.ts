@@ -16,11 +16,19 @@ const QuestionSchema = z.object({
   skill: z.string().min(1),
 });
 
+// Real text, not a stray ": " or "N/A". A failed check makes generateJson retry.
+const sentence = (min: number) =>
+  z
+    .string()
+    .trim()
+    .min(min)
+    .refine((t) => /[a-z]{3,}/i.test(t) && !/^(n\/?a|none|tbd)$/i.test(t), "must be real text");
+
 const MissionIdeaSchema = z.object({
-  mission_title: z.string().min(1),
-  who_it_helps: z.string().min(1),
-  why_it_matters: z.string().min(1),
-  why_it_matters_to_you: z.string().min(1),
+  mission_title: sentence(8),
+  who_it_helps: sentence(20),
+  why_it_matters: sentence(30),
+  why_it_matters_to_you: sentence(30),
 });
 
 export const MissionOutputSchema = MissionIdeaSchema.extend({
@@ -66,28 +74,41 @@ Write all math as LaTeX inside \\( ... \\), for example \\( \\int_0^{12} \\sqrt{
 Never use $ as a math delimiter; $ is only for money.`;
 
 function missionPrompt(topic: string, grade: string): string {
-  return `Turn this school topic into a real-world mission for ${grade} students.
+  return `Turn this school topic into a mission for ${grade} students.
 Topic: ${topic}
 
-Set every mission in the present day, in a world these students recognize or could work in soon:
-tech they use (apps, games, phones, maps, streaming), climate and energy (EVs, solar, batteries),
-sports, health, creators, delivery and transport, or their own school and town.
+The mission is to learn this topic and use it to help real people today. Students complete it by
+mastering the 3 skills below, so the mission must need exactly what the topic teaches.
+Do not turn it into building an app, game, website or product unless the topic itself is about building one.
+
+Connect the topic to the present day through what it explains or lets you do now:
+- Math and science: a real calculation or decision people make today, with realistic numbers.
+- History and social studies: use the past to understand or act on a present-day question
+  (a civic decision, a debate, a local issue, a pattern that repeats today).
+- English and languages: communicate something that matters to a real audience.
+- Other subjects: the real situation today where this knowledge changes what someone does.
 Avoid dated textbook settings (trains leaving stations, fencing a farmer's field, ladders against walls).
 
+Examples of the right shape:
+- Arc length: "Price the track for a new coaster" (ride engineers must order the right length of steel).
+- The American Revolution: "Brief the town council on taxation without representation" (residents
+  debating a new local fee, using how colonists argued and organized against the Stamp Act).
+
 Return JSON with:
-- mission_title: short and concrete, an action (e.g. "Price the track for a new coaster").
-- who_it_helps: one sentence naming the real people today who benefit.
-- why_it_matters: one or two sentences with realistic present-day numbers (cost, time, range, safety
-  or fairness) and what goes wrong if the math is off.
-- why_it_matters_to_you: one sentence addressed to the student as "you": where this exact skill shows
-  up in their life now or in a job they could have. Specific and true, no hype.
-- three_alternatives: 3 other present-day missions for the same topic, each with mission_title,
+- mission_title: short and concrete, an action students take (not a product they build).
+- who_it_helps: one sentence naming the real people today who benefit from the student understanding this.
+- why_it_matters: one or two sentences on the real stakes today, with specifics (numbers, dates, places
+  or consequences), and what goes wrong without this understanding.
+- why_it_matters_to_you: one sentence addressed to the student as "you": where this understanding shows
+  up in their own life now (as a citizen, voter, consumer, reader, team member) or in a job they could have.
+  Specific and true, no hype.
+- three_alternatives: 3 other present-day missions for the same topic, same rules, each with mission_title,
   who_it_helps, why_it_matters and why_it_matters_to_you.
 - skills: exactly 3 short skill names (3 to 6 words each) a student needs for this mission, in the order they are used.
 - pre_quiz and post_quiz: exactly 5 multiple-choice questions each.
   Each question has prompt, choices (exactly 4), answer_index (0-3) and skill (copied exactly from skills).
   Every skill must appear in both quizzes. The two quizzes test the same skills at the same difficulty
-  but use different numbers and wording. Exactly one choice is correct; check your math.
+  but use different numbers, examples and wording. Exactly one choice is correct; check every answer.
   Vary which position holds the correct answer.`;
 }
 

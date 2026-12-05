@@ -83,7 +83,7 @@ export function MissionIntro({
 
       {skills.length > 0 && (
         <section className="rise mt-8 border-t border-chalk/20 pt-6" style={at(skillsAt)}>
-          <p className="text-[12px] uppercase tracking-[0.08em] text-chalk/70">What you&apos;ll need</p>
+          <p className="text-[12px] uppercase tracking-[0.08em] text-chalk/70">What you&apos;ll learn</p>
           <ol className="mt-3 flex flex-col gap-2">
             {skills.map((s, i) => (
               <li key={s} className="flex items-baseline gap-3 text-[16px]">
