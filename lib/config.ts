@@ -20,11 +20,15 @@ export const MASTERY_SCORE = 0.8;
 export const EXPLAINER_MIN_CREDITS = 3;
 export const MENTOR_MIN_CREDITS = 10;
 
-// Gemini model for missions, quizzes, checks and translation.
-// Override with GEMINI_MODEL in .env.local if this one is slow or unavailable.
+// AI for missions, quizzes, checks and translation (see lib/ai.ts for the switch).
+// Groq is used when GROQ_API_KEY is set; Gemini otherwise. Override models in .env.local.
+// Groq: gpt-oss-120b (strict JSON, docs 2026-12-05). gpt-oss-20b is faster but drops LaTeX
+// backslashes and got quiz math wrong in our tests.
+export const GROQ_API = "https://api.groq.com/openai/v1";
+export const GROQ_MODEL = process.env.GROQ_MODEL ?? "openai/gpt-oss-120b";
 export const GEMINI_MODEL = process.env.GEMINI_MODEL ?? "gemini-3.5-flash";
-// Give up on a single Gemini call after this long (then retry once / fall back).
-export const GEMINI_TIMEOUT_MS = 30_000;
+// Give up on a single AI call after this long (then retry once / fall back).
+export const AI_TIMEOUT_MS = 30_000;
 
 // ElevenLabs (voice in + Listen). Checked against the docs on 2026-12-05.
 export const ELEVENLABS_API = "https://api.elevenlabs.io/v1";

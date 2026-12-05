@@ -1,9 +1,8 @@
 import "server-only";
 import { z } from "zod";
-import { ThinkingLevel } from "@google/genai";
-import { generateJson } from "./gemini";
+import { aiProvider, generateJson } from "./ai";
 
-// What Gemini must return for a new unit (HomeRoom.md §4 step 1, §9).
+// What the AI must return for a new unit (HomeRoom.md §4 step 1, §9).
 // Math is written as LaTeX inside \( ... \) so "$" stays free for money.
 
 export const QUIZ_LENGTH = 5;
@@ -76,12 +75,12 @@ export type MissionOutput = z.infer<typeof MissionOutputSchema>;
 export type MissionIdea = z.infer<typeof MissionIdeaSchema>;
 export type QuizQuestion = z.infer<typeof QuestionSchema>;
 
-const SYSTEM = `You write classroom units for HomeRoom, a peer-learning app.
+export const SYSTEM = `You write classroom units for HomeRoom, a peer-learning app.
 Write in plain, calm, teacher-like language. No emojis, no hype words.
 Write all math as LaTeX inside \\( ... \\), for example \\( \\int_0^{12} \\sqrt{1 + x/4}\\,dx \\).
 Never use $ as a math delimiter; $ is only for money.`;
 
-function missionPrompt(topic: string, grade: string): string {
+export function missionPrompt(topic: string, grade: string): string {
   return `Turn this school topic into a mission for ${grade} students.
 Topic: ${topic}
 
@@ -127,7 +126,8 @@ export async function generateMission(topic: string, grade: string): Promise<Mis
   return generateJson(MissionOutputSchema, missionPrompt(topic, grade), {
     system: SYSTEM,
     temperature: 0.6,
-    // LOW keeps the teacher's wait short while still checking quiz math.
-    thinking: ThinkingLevel.LOW,
+    // Gemini: LOW keeps the teacher's wait short while still checking quiz math.
+    // Groq (gpt-oss-120b) got quiz answers wrong at low; medium checked out (~11 s).
+    thinking: aiProvider() === "groq" ? "medium" : "low",
   });
 }

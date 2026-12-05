@@ -22,7 +22,7 @@ export type Question = {
   choices: string[];
   answerIndex: number;
 };
-export type MissionSource = "gemini" | "fallback";
+export type MissionSource = "groq" | "gemini" | "fallback";
 
 export type UnitDetail = {
   unitId: string;

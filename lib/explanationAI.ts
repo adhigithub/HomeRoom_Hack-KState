@@ -1,11 +1,10 @@
 import "server-only";
-import { ThinkingLevel } from "@google/genai";
 import { z } from "zod";
-import { generateJson } from "./gemini";
+import { generateJson } from "./ai";
 
-// Gemini helpers for the explanation board (HomeRoom.md §9):
+// AI helpers (Groq or Gemini, see lib/ai.ts) for the explanation board (HomeRoom.md §9):
 // error check, voice-transcript cleanup, and translation for "Listen in Spanish".
-// Gemini only suggests; the teacher decides (§5.5).
+// The AI only suggests; the teacher decides (§5.5).
 
 const SYSTEM = `You help run HomeRoom, a classroom app where students explain ideas to classmates.
 Be calm, plain and brief. No emojis. Write math as LaTeX inside \\( ... \\); never use $ for math.`;
@@ -23,7 +22,7 @@ when the derivative must be squared). Do not flag style, informality, missing de
 If there is an error, reason is one short sentence a student understands, e.g. "The derivative must be squared."
 If there is no error, status is "ok" and reason is "".`;
 
-/** Error check for a typed explanation. Never throws: if Gemini is down, the post goes through unchecked. */
+/** Error check for a typed explanation. Never throws: if the AI is down, the post goes through unchecked. */
 export async function checkExplanation(input: {
   topic: string;
   skill: string;
@@ -33,7 +32,7 @@ export async function checkExplanation(input: {
     const r = await generateJson(
       CheckSchema,
       `Unit: ${input.topic}\nSkill: ${input.skill}\n\nStudent explanation:\n"""${input.text}"""\n\n${checkRules}`,
-      { system: SYSTEM, temperature: 0.1, thinking: ThinkingLevel.LOW },
+      { system: SYSTEM, temperature: 0.1, thinking: "low" },
     );
     return r.status === "ok" ? { status: "ok", reason: null } : { status: r.status, reason: r.reason || null };
   } catch (err) {
@@ -67,7 +66,7 @@ export async function cleanVoiceExplanation(input: {
    Do not add new ideas or fix mistakes; if they said something wrong, keep it (the check below flags it).
    Write math as LaTeX inside \\( ... \\). If the transcript has no explanation in it, return "".
 2. ${checkRules}`,
-    { system: SYSTEM, temperature: 0.2, thinking: ThinkingLevel.LOW },
+    { system: SYSTEM, temperature: 0.2, thinking: "low" },
   );
   return {
     cleanedText: r.cleaned_text,
@@ -94,7 +93,7 @@ It will be read aloud, so write any math in words (for example "the square root 
 not symbols or LaTeX. Keep the meaning exact and the tone friendly. Return only the translation in "text".
 
 """${text}"""`,
-    { system: SYSTEM, temperature: 0.2, thinking: ThinkingLevel.LOW },
+    { system: SYSTEM, temperature: 0.2, thinking: "low" },
   );
   return r.text;
 }
