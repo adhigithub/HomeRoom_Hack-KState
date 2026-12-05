@@ -1,9 +1,9 @@
 import { MathText } from "./MathText";
 
 // Mission card (§15.6): card with a 4px board left border, Fraunces title,
-// "Who it helps" / "Why it matters" as labeled rows. No illustration.
+// "Who it helps" / "Why it matters" / "Why it matters to you" as labeled rows. No illustration.
 
-type Mission = { title: string; whoItHelps: string; whyItMatters: string };
+type Mission = { title: string; whoItHelps: string; whyItMatters: string; whyItMattersToYou?: string };
 
 export function MissionCard({
   mission,
@@ -33,6 +33,14 @@ export function MissionCard({
         <dd className="max-w-[68ch] text-[15px] leading-relaxed">
           <MathText text={mission.whyItMatters} />
         </dd>
+        {mission.whyItMattersToYou && (
+          <>
+            <dt className="label pt-0.5">Why it matters to you</dt>
+            <dd className="max-w-[68ch] text-[15px] leading-relaxed">
+              <MathText text={mission.whyItMattersToYou} />
+            </dd>
+          </>
+        )}
       </dl>
     </article>
   );

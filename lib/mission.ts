@@ -20,6 +20,7 @@ const MissionIdeaSchema = z.object({
   mission_title: z.string().min(1),
   who_it_helps: z.string().min(1),
   why_it_matters: z.string().min(1),
+  why_it_matters_to_you: z.string().min(1),
 });
 
 export const MissionOutputSchema = MissionIdeaSchema.extend({
@@ -68,11 +69,20 @@ function missionPrompt(topic: string, grade: string): string {
   return `Turn this school topic into a real-world mission for ${grade} students.
 Topic: ${topic}
 
+Set every mission in the present day, in a world these students recognize or could work in soon:
+tech they use (apps, games, phones, maps, streaming), climate and energy (EVs, solar, batteries),
+sports, health, creators, delivery and transport, or their own school and town.
+Avoid dated textbook settings (trains leaving stations, fencing a farmer's field, ladders against walls).
+
 Return JSON with:
-- mission_title: short and concrete (e.g. "Build the coaster track").
-- who_it_helps: one sentence naming the real people who benefit.
-- why_it_matters: one or two sentences with the real numbers of the problem.
-- three_alternatives: 3 other missions for the same topic, each with mission_title, who_it_helps, why_it_matters.
+- mission_title: short and concrete, an action (e.g. "Price the track for a new coaster").
+- who_it_helps: one sentence naming the real people today who benefit.
+- why_it_matters: one or two sentences with realistic present-day numbers (cost, time, range, safety
+  or fairness) and what goes wrong if the math is off.
+- why_it_matters_to_you: one sentence addressed to the student as "you": where this exact skill shows
+  up in their life now or in a job they could have. Specific and true, no hype.
+- three_alternatives: 3 other present-day missions for the same topic, each with mission_title,
+  who_it_helps, why_it_matters and why_it_matters_to_you.
 - skills: exactly 3 short skill names (3 to 6 words each) a student needs for this mission, in the order they are used.
 - pre_quiz and post_quiz: exactly 5 multiple-choice questions each.
   Each question has prompt, choices (exactly 4), answer_index (0-3) and skill (copied exactly from skills).

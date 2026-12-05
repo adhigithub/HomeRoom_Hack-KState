@@ -7,7 +7,13 @@ import type { MissionIdea, MissionOutput, QuizQuestion } from "./mission";
 
 // Saving and loading units (step 1). Shapes here are what the API returns.
 
-export type Mission = { title: string; whoItHelps: string; whyItMatters: string };
+export type Mission = {
+  title: string;
+  whoItHelps: string;
+  whyItMatters: string;
+  /** Added later; units created before it have none. */
+  whyItMattersToYou?: string;
+};
 export type Skill = { id: string; name: string };
 export type Question = {
   id: string;
@@ -38,6 +44,7 @@ const toMission = (m: MissionIdea): Mission => ({
   title: m.mission_title,
   whoItHelps: m.who_it_helps,
   whyItMatters: m.why_it_matters,
+  whyItMattersToYou: m.why_it_matters_to_you,
 });
 
 const JOIN_CODE_ATTEMPTS = 8;
@@ -196,7 +203,12 @@ export async function getUnit(unitId: string): Promise<UnitDetail | null> {
     topic: u.topic,
     grade: u.grade,
     mission: stored
-      ? { title: stored.title, whoItHelps: stored.whoItHelps, whyItMatters: stored.whyItMatters }
+      ? {
+          title: stored.title,
+          whoItHelps: stored.whoItHelps,
+          whyItMatters: stored.whyItMatters,
+          whyItMattersToYou: stored.whyItMattersToYou,
+        }
       : { title: u.topic, whoItHelps: "", whyItMatters: "" },
     alternatives: stored?.alternatives ?? [],
     skills,
