@@ -7,24 +7,35 @@
 <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@700&family=Patrick+Hand&display=swap" rel="stylesheet">
 <style>
   /* HomeRoom flowchart, hand-drawn style, three lanes: Teacher / Students / Behind the scenes.
-     1680x1010, rendered to flowchart.png with headless Edge. */
+     1680x1090, rendered to flowchart.png with headless Edge. */
   * { box-sizing: border-box; margin: 0; }
-  body { width: 1680px; height: 1010px; background: #fdfdfb; position: relative; overflow: hidden;
+  body { width: 1680px; height: 1090px; background: #fdfdfb; position: relative; overflow: hidden;
          font-family: "Patrick Hand", "Comic Sans MS", cursive; color: #222; }
   .lane { position: absolute; left: 14px; right: 14px; border: 2.5px dashed #c9c4b6; border-radius: 22px; }
   .who { position: absolute; left: 30px; width: 160px; text-align: center; font-family: "Kalam", cursive; font-weight: 700; font-size: 30px; line-height: 1.05; }
   .who small { display: block; font-family: "Patrick Hand", cursive; font-weight: 400; font-size: 19px; color: #666; margin-top: 4px; }
   .group { position: absolute; border: 3.5px solid var(--c); background: var(--f); border-radius: 24px; padding: 10px 14px 14px; display: flex; flex-direction: column; }
   .group .name { font-family: "Kalam", cursive; font-weight: 700; font-size: 34px; line-height: 1.1; color: var(--t); padding: 0 6px 6px; }
+  .group .name small { font-family: "Patrick Hand", cursive; font-weight: 400; font-size: 21px; color: #444; margin-left: 10px; }
   .row { display: flex; gap: 12px; flex: 1; }
   .col { display: flex; flex-direction: column; gap: 10px; flex: 1; }
   .card { flex: 1; background: #fff; border: 3px solid var(--c); border-radius: 18px; padding: 10px 16px; }
   .card h3 { font-family: "Kalam", cursive; font-weight: 700; font-size: 31px; line-height: 1.15; color: var(--t); }
   .card p { font-size: 25px; line-height: 1.22; margin-top: 6px; }
+  .card ul { font-size: 22px; line-height: 1.2; margin-top: 6px; padding-left: 22px; }
+  .card li { margin-top: 4px; }
   .card .tag { display: inline-block; font-size: 19px; color: var(--t); border: 2px solid var(--c); border-radius: 999px; padding: 0 9px; margin-top: 6px; }
-  .card.dashed { border-style: dashed; background: transparent; flex: 0 0 auto; }
-  .card.dashed h3 { font-size: 26px; }
-  .card.dashed p { font-size: 21px; }
+  .card.dashed { border-style: dashed; background: rgba(255,255,255,0.55); flex: 0 0 auto; padding: 8px 14px; }
+  .card.dashed h3 { font-size: 25px; }
+  .card.dashed p { font-size: 20px; margin-top: 2px; }
+  .teal .card { padding: 8px 14px; }
+  .teal .card h3 { font-size: 27px; }
+  .teal .card p { font-size: 21px; margin-top: 3px; }
+  .teal .card .tag { font-size: 17px; margin-top: 4px; }
+  .teal .col { gap: 8px; }
+  .teal .card.dashed h3 { font-size: 23px; }
+  .teal .card.dashed p { font-size: 18px; }
+  .banner { margin-top: 12px; display: inline-flex; align-items: center; gap: 8px; background: #c2369b; color: #fff; border-radius: 10px; padding: 3px 10px; font-size: 18px; white-space: nowrap; }
   .blue   { --c: #2a6ae0; --f: #cfe3fc; --t: #1d5ed6; }
   .purple { --c: #7a3ee4; --f: #ebe0fc; --t: #6a2ed8; }
   .teal   { --c: #23a596; --f: #d3f1ec; --t: #12897b; }
@@ -46,16 +57,16 @@
 </svg>
 
 <!-- Lanes -->
-<div class="lane rough" style="top:14px;height:300px"></div>
-<div class="lane rough" style="top:330px;height:320px"></div>
-<div class="lane rough" style="top:666px;height:330px"></div>
-<div class="who" style="top:200px">Teacher</div>
-<div class="who" style="top:520px">Students<small>on their phones</small></div>
-<div class="who" style="top:860px">Behind the<br>scenes</div>
+<div class="lane rough" style="top:14px;height:290px"></div>
+<div class="lane rough" style="top:318px;height:400px"></div>
+<div class="lane rough" style="top:732px;height:344px"></div>
+<div class="who" style="top:196px">Teacher</div>
+<div class="who" style="top:540px">Students<small>on their phones</small></div>
+<div class="who" style="top:950px">Behind the<br>scenes</div>
 
-<!-- Teacher lane -->
-<div class="group blue rough" style="left:230px;top:34px;width:720px;height:262px"></div>
-<div class="group blue" style="left:230px;top:34px;width:720px;height:262px;background:none;border-color:transparent">
+<!-- ===== Teacher lane ===== -->
+<div class="group blue rough" style="left:230px;top:32px;width:720px;height:255px"></div>
+<div class="group blue" style="left:230px;top:32px;width:720px;height:255px;background:none;border-color:transparent">
   <div class="name">Groq API</div>
   <div class="row">
     <div class="card"><h3>1. Type a topic</h3><p>Teacher enters a topic and grade level</p></div>
@@ -63,92 +74,101 @@
   </div>
 </div>
 
-<div class="group blue rough" style="left:1190px;top:34px;width:410px;height:262px"></div>
-<div class="group blue" style="left:1190px;top:34px;width:410px;height:262px;background:none;border-color:transparent">
+<div class="group blue rough" style="left:1190px;top:32px;width:410px;height:255px"></div>
+<div class="group blue" style="left:1190px;top:32px;width:410px;height:255px;background:none;border-color:transparent">
   <div class="name">Groq API</div>
   <div class="card"><h3>9. Results</h3><p>Who grew, the PBM lens, and an AI summary with a next step</p></div>
 </div>
 
-<!-- Students lane -->
-<div class="group purple rough" style="left:230px;top:350px;width:330px;height:282px"></div>
-<div class="group purple" style="left:230px;top:350px;width:330px;height:282px;background:none;border-color:transparent">
+<!-- ===== Students lane ===== -->
+<div class="group purple rough" style="left:230px;top:336px;width:330px;height:364px"></div>
+<div class="group purple" style="left:230px;top:336px;width:330px;height:364px;background:none;border-color:transparent">
   <div class="name">HomeRoom</div>
-  <div class="card"><h3>3. Join &amp; pre-quiz</h3><p>Scan the QR, enter a name, see the mission. The quiz sorts each skill</p></div>
+  <div class="card"><h3>3. Join &amp; pre-quiz</h3><p>Scan the QR, enter a name, see the mission. The quiz shows which skills you know and which you missed</p></div>
 </div>
 
-<div class="group teal rough" style="left:610px;top:350px;width:530px;height:282px"></div>
-<div class="group teal" style="left:610px;top:350px;width:530px;height:282px;background:none;border-color:transparent">
-  <div class="name">ElevenLabs</div>
+<div class="group teal rough" style="left:610px;top:336px;width:530px;height:364px"></div>
+<div class="group teal" style="left:610px;top:336px;width:530px;height:364px;background:none;border-color:transparent">
+  <div class="name">Explanation Board<small>voice by ElevenLabs</small></div>
+  <p style="font-size:21px;padding:0 6px 8px;margin-top:-4px">Classmates teach each other, skill by skill</p>
   <div class="row">
-    <div class="card"><h3>4. Explain</h3><p>Talk it through. Speech to text, then AI checks the facts</p><span class="tag">skills you know</span></div>
-    <div class="card"><h3>5. Learn</h3><p>Read or listen to classmates, in English or Spanish</p><span class="tag">skills you missed</span></div>
+    <div class="card"><h3>4. Explain</h3><p>Know it? Teach it. Type or talk; AI checks the facts</p><span class="tag">skills you know</span></div>
+    <div class="col">
+      <div class="card"><h3>5. Learn</h3><p>Missed it? Read or listen to classmates</p><span class="tag">skills you missed</span></div>
+      <div class="card dashed"><h3>+ Study coach</h3><p>Stuck? Type or talk. It hints and points to the best classmate</p></div>
+    </div>
   </div>
 </div>
 
-<div class="group purple rough" style="left:1190px;top:350px;width:410px;height:282px"></div>
-<div class="group purple" style="left:1190px;top:350px;width:410px;height:282px;background:none;border-color:transparent">
+<div class="group purple rough" style="left:1190px;top:336px;width:410px;height:364px"></div>
+<div class="group purple" style="left:1190px;top:336px;width:410px;height:364px;background:none;border-color:transparent">
   <div class="name">HomeRoom</div>
-  <div class="col">
-    <div class="card"><h3>6. Post-quiz</h3><p>Same skills, new questions</p></div>
-    <div class="card dashed"><h3>+ Study coach</h3><p>Stuck? A Groq + ElevenLabs voice hint that points to the best classmate</p></div>
+  <div class="card"><h3>6. Post-quiz</h3><p>Same skills, new questions. Did reading a classmate help?</p></div>
+</div>
+
+<!-- ===== Behind the scenes lane ===== -->
+<div class="group orange rough" style="left:1190px;top:750px;width:410px;height:310px"></div>
+<div class="group orange" style="left:1190px;top:750px;width:410px;height:310px;background:none;border-color:transparent">
+  <div class="name">Tiger Data<small>all data-driven</small></div>
+  <div class="card"><h3>7. Score the help</h3>
+    <ul>
+      <li>Every answer, view and "Got it" is saved</li>
+      <li>Reader beat the class average? Their helper earns credit</li>
+      <li>Rankings, levels and results come from data, not likes</li>
+    </ul>
   </div>
 </div>
 
-<!-- Behind the scenes lane -->
-<div class="group orange rough" style="left:1190px;top:686px;width:410px;height:292px"></div>
-<div class="group orange" style="left:1190px;top:686px;width:410px;height:292px;background:none;border-color:transparent">
-  <div class="name">Tiger Data</div>
-  <div class="card"><h3>7. Score the help</h3><p>A reader beat the class average? Their helper earns credit. Every quiz and view is stored here</p></div>
+<div class="group purple rough" style="left:610px;top:750px;width:530px;height:310px"></div>
+<div class="group purple" style="left:610px;top:750px;width:530px;height:310px;background:none;border-color:transparent">
+  <div class="name">HomeRoom</div>
+  <div class="card"><h3>8. Become a Mentor</h3><p>Help enough classmates beat the average and you level up: Learner → Explainer → Mentor</p></div>
 </div>
 
-<div class="group pink rough" style="left:610px;top:686px;width:530px;height:292px"></div>
-<div class="group pink" style="left:610px;top:686px;width:530px;height:292px;background:none;border-color:transparent">
+<div class="group pink rough" style="left:230px;top:750px;width:330px;height:310px"></div>
+<div class="group pink" style="left:230px;top:750px;width:330px;height:310px;background:none;border-color:transparent">
   <div class="name">Solana</div>
-  <div class="card"><h3>8. Mentor certificate</h3><p>The top helper becomes a Mentor. Proof is saved on-chain, with no names</p></div>
-</div>
-
-<div class="group purple rough" style="left:230px;top:686px;width:330px;height:292px"></div>
-<div class="group purple" style="left:230px;top:686px;width:330px;height:292px;background:none;border-color:transparent">
-  <div class="name">HomeRoom</div>
-  <div class="card"><h3>Next unit</h3><p>The Mentor picks the class's next mission. Back to step 1</p></div>
+  <div class="card"><h3>Next unit</h3><p>The Mentor picks the class's next mission. Back to step 1</p>
+    <span class="banner">✓ Verified on the Solana blockchain</span>
+  </div>
 </div>
 
 <!-- Arrow labels -->
-<div class="label" style="left:410px;top:304px">QR code</div>
+<div class="label" style="left:410px;top:296px">QR code</div>
 
 <!-- Figures + arrows -->
-<svg class="overlay rough" viewBox="0 0 1680 1010" fill="none" stroke="#222" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<svg class="overlay rough" viewBox="0 0 1680 1090" fill="none" stroke="#222" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
   <!-- teacher figure -->
-  <circle cx="110" cy="80" r="15"/>
-  <path d="M110 95 V140 M85 110 H135 M110 140 L93 170 M110 140 L127 170"/>
+  <circle cx="110" cy="78" r="15"/>
+  <path d="M110 93 V138 M85 108 H135 M110 138 L93 168 M110 138 L127 168"/>
   <!-- two students -->
-  <circle cx="92" cy="400" r="13"/>
-  <path d="M92 413 V452 M70 426 H114 M92 452 L77 478 M92 452 L107 478"/>
-  <circle cx="132" cy="408" r="11"/>
-  <path d="M132 419 V453 M114 431 H150 M132 453 L119 476 M132 453 L145 476"/>
+  <circle cx="92" cy="420" r="13"/>
+  <path d="M92 433 V472 M70 446 H114 M92 472 L77 498 M92 472 L107 498"/>
+  <circle cx="132" cy="428" r="11"/>
+  <path d="M132 439 V473 M114 451 H150 M132 473 L119 496 M132 473 L145 496"/>
   <!-- database cylinder -->
-  <ellipse cx="110" cy="738" rx="34" ry="11"/>
-  <path d="M76 738 V820 M144 738 V820 M76 820 A34 11 0 0 0 144 820 M76 779 A34 11 0 0 0 144 779"/>
+  <ellipse cx="110" cy="818" rx="34" ry="11"/>
+  <path d="M76 818 V900 M144 818 V900 M76 900 A34 11 0 0 0 144 900 M76 859 A34 11 0 0 0 144 859"/>
 
   <!-- teacher -> 1 -->
   <path d="M190 150 H219 M207 140 L220 150 L207 160"/>
   <!-- 2 -> 3 (QR code) -->
-  <path d="M395 297 V340 M385 328 L395 341 L405 328"/>
-  <!-- 3 -> 4/5 -->
-  <path d="M562 490 H600 M588 480 L601 490 L588 500"/>
-  <!-- 4/5 -> 6 -->
-  <path d="M1142 490 H1180 M1168 480 L1181 490 L1168 500"/>
+  <path d="M395 289 V326 M385 314 L395 327 L405 314"/>
+  <!-- 3 -> board -->
+  <path d="M562 518 H600 M588 508 L601 518 L588 528"/>
+  <!-- board -> 6 -->
+  <path d="M1142 518 H1180 M1168 508 L1181 518 L1168 528"/>
   <!-- 6 -> 7 -->
-  <path d="M1395 634 V676 M1385 664 L1395 677 L1405 664"/>
+  <path d="M1395 702 V740 M1385 728 L1395 741 L1405 728"/>
   <!-- 7 -> 8 -->
-  <path d="M1188 832 H1150 M1162 822 L1149 832 L1162 842"/>
+  <path d="M1188 905 H1150 M1162 895 L1149 905 L1162 915"/>
   <!-- 8 -> next unit -->
-  <path d="M608 832 H570 M582 822 L569 832 L582 842"/>
+  <path d="M608 905 H570 M582 895 L569 905 L582 915"/>
   <!-- next unit -> back to 1 (dashed loop along the left gap) -->
-  <path d="M228 900 H208 V250 H219" stroke-dasharray="9 8"/>
+  <path d="M228 990 H208 V250 H219" stroke-dasharray="9 8"/>
   <path d="M207 240 L220 250 L207 260"/>
   <!-- 7 -> 9 results (up the right edge) -->
-  <path d="M1602 760 H1640 V160 H1612"/>
+  <path d="M1602 830 H1640 V160 H1612"/>
   <path d="M1624 150 L1611 160 L1624 170"/>
 </svg>
 </body>
