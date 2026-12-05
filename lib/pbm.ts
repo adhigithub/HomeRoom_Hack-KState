@@ -9,7 +9,8 @@ import { query } from "./db";
 //   Virtue & Talents: "contribution motivated", values → who contributed; honesty and accuracy.
 //   Knowledge: challenge, measures, sharing → explanations shared, challenged, tested by results.
 //   Comparative Advantage: division of labor, decision rights → explain vs learn, earned levels.
-//   Motivation: "reward value creation, not activities" → credit only for measured gains.
+//   Motivation: "reward value creation, not activities" → the credit engine's credits
+//     (lib/credit.ts: a reader's gain above the class average, split among the helpers they read).
 
 export type PbmStats = {
   students: number;
@@ -18,7 +19,7 @@ export type PbmStats = {
   virtue: { contributors: number; caught: number; waiting: number; honestConfused: number };
   knowledge: { shared: number; challenged: number; tested: number };
   advantage: { explaining: number; learning: number; explainers: number; mentors: number };
-  motivation: { credits: number; earners: number; gotItTaps: number };
+  motivation: { pbmOn: boolean; lift: number; earners: number; gotItTaps: number };
 };
 
 const round = (x: number | null) => (x === null ? null : Math.round(x));
@@ -64,21 +65,11 @@ export async function getPbmStats(unitId: string): Promise<PbmStats> {
     shared: number;
     challenged: number;
     tested: number;
-    credits: number;
-    earners: number;
     got_it: number;
   }>(
     `WITH ${LATEST},
      ex AS (SELECT e.* FROM explanations e JOIN skills k ON k.id = e.skill_id
              WHERE k.unit_id = $1 AND NOT e.author_is_teacher),
-     -- A reader opened a classmate's explanation before their post-quiz on that skill, and improved.
-     credited AS (
-       SELECT DISTINCT ex.id AS explanation_id, ex.author_student_id, v.student_id AS reader, ex.skill_id
-         FROM ex
-         JOIN views v ON v.explanation_id = ex.id AND v.student_id <> ex.author_student_id
-         JOIN latest post ON post.student_id = v.student_id AND post.skill_id = ex.skill_id AND post.phase = 'post'
-         JOIN latest pre  ON pre.student_id  = v.student_id AND pre.skill_id  = ex.skill_id AND pre.phase  = 'pre'
-        WHERE v.opened_at < post.taken_at AND post.score > pre.score),
      tested AS (
        SELECT DISTINCT ex.id
          FROM ex
@@ -93,9 +84,16 @@ export async function getPbmStats(unitId: string): Promise<PbmStats> {
             (SELECT count(*) FROM ex WHERE status <> 'hidden')::int AS shared,
             (SELECT count(*) FROM ex WHERE challenger_of IS NOT NULL)::int AS challenged,
             (SELECT count(*) FROM tested)::int AS tested,
-            (SELECT count(*) FROM (SELECT DISTINCT author_student_id, reader, skill_id FROM credited) c)::int AS credits,
-            (SELECT count(DISTINCT author_student_id) FROM credited)::int AS earners,
             (SELECT count(*) FROM fb WHERE helped)::int AS got_it`,
+    [unitId],
+  );
+
+  // Written by the credit engine (lib/creditStore.ts) after each post-quiz, flag and PBM flip.
+  const [cr] = await query<{ pbm_on: boolean; lift: string | null; earners: number }>(
+    `SELECT u.pbm_on,
+            (SELECT sum(amount) FROM credits WHERE unit_id = u.id) AS lift,
+            (SELECT count(DISTINCT helper_student_id) FROM credits WHERE unit_id = u.id)::int AS earners
+       FROM units u WHERE u.id = $1`,
     [unitId],
   );
 
@@ -121,7 +119,12 @@ export async function getPbmStats(unitId: string): Promise<PbmStats> {
     virtue: { contributors: e.contributors, caught: e.caught, waiting: e.waiting, honestConfused: e.honest_confused },
     knowledge: { shared: e.shared, challenged: e.challenged, tested: e.tested },
     advantage: adv,
-    motivation: { credits: e.credits, earners: e.earners, gotItTaps: e.got_it },
+    motivation: {
+      pbmOn: cr?.pbm_on ?? true,
+      lift: Math.round(Number(cr?.lift ?? 0) * 10) / 10,
+      earners: cr?.earners ?? 0,
+      gotItTaps: e.got_it,
+    },
   };
 }
 

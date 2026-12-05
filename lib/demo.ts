@@ -1,13 +1,20 @@
 import "server-only";
+import type { Pool, PoolClient } from "pg";
 import { z } from "zod";
 import { generateJson } from "./ai";
+import { recomputeUnitCredit } from "./creditStore";
 import { getPool } from "./db";
 
-// "Add demo data" for the teacher (makes the app demo-able with one phone):
-// three demo classmates, each strong in one skill, with real AI-written explanations,
-// quiz scores and "Got it" taps so the board and the PBM tracker have something to show.
-// Each skill also gets one explanation with a deliberate mistake, waiting for review,
-// to show the error check. Everything hangs off students.is_demo, so removing it is one DELETE.
+// "Add demo classmates" for the teacher (makes the app demo-able with one phone).
+// Three demo students, each strong in one skill, with real AI-written explanations.
+// Per skill, the HomeRoom.md §11 story plays out:
+//   - the strong student's explanation is live; the teacher's is live too;
+//   - one classmate reads the student's explanation and improves a lot;
+//   - another reads only the teacher's and improves a little;
+//   - a third explanation has a deliberate mistake and waits for review (the error check).
+// Then the credit engine runs, so with PBM on the student's explanation outranks the
+// teacher's and its author earns credit; with PBM off the teacher's is pinned first.
+// Demo rows are marked (students.is_demo, explanations.is_demo), so removal is two DELETEs.
 
 const DEMO_NAMES = ["Priya", "Marcus", "Lena"];
 
@@ -15,21 +22,24 @@ const DemoSchema = z.object({
   explanations: z.array(
     z.object({
       clear: z.string().trim().min(40),
+      teacher: z.string().trim().min(40),
       mistaken: z.string().trim().min(40),
       mistake: z.string().trim().min(5).max(200),
     }),
   ),
 });
 
-const SYSTEM = `You write sample student explanations for HomeRoom, a peer-learning classroom app.
-Sound like a real student talking to a classmate: plain, friendly, 2-4 sentences. No emojis.
+const SYSTEM = `You write sample explanations for HomeRoom, a peer-learning classroom app.
+Plain and brief: 2-4 sentences. No emojis.
 Write math as LaTeX inside \\( ... \\); never use $ for math.`;
 
 function demoPrompt(topic: string, grade: string, skills: string[]) {
   return `Topic: ${topic} (${grade}).
 For each skill below, in the same order, write:
-- clear: a correct, helpful explanation a student who mastered it would give.
-- mistaken: an explanation with ONE realistic mistake students commonly make on this skill.
+- clear: a correct explanation a student who mastered it would give a classmate: friendly, concrete,
+  with a quick example or a tip about where people slip.
+- teacher: a correct but textbook-style explanation a teacher might post: formal definition first.
+- mistaken: a student explanation with ONE realistic mistake students commonly make on this skill.
   The mistake must really be wrong (check it), and stated confidently, as a student would.
 - mistake: one short sentence naming that mistake, e.g. "The derivative must be squared."
 Skills:
@@ -37,10 +47,21 @@ ${skills.map((s, i) => `${i + 1}. ${s}`).join("\n")}
 Return exactly ${skills.length} items in "explanations".`;
 }
 
-export async function removeDemoData(unitId: string): Promise<number> {
-  // ON DELETE CASCADE takes their explanations, views, feedback, quiz attempts and levels.
-  const res = await getPool().query("DELETE FROM students WHERE unit_id = $1 AND is_demo", [unitId]);
+async function deleteDemoRows(db: Pool | PoolClient, unitId: string) {
+  // Teacher demo explanations first (not tied to a demo student), then the demo students:
+  // ON DELETE CASCADE takes their explanations, views, feedback, quiz attempts, levels and credits.
+  await db.query(
+    "DELETE FROM explanations e USING skills k WHERE e.skill_id = k.id AND k.unit_id = $1 AND e.is_demo",
+    [unitId],
+  );
+  const res = await db.query("DELETE FROM students WHERE unit_id = $1 AND is_demo", [unitId]);
   return res.rowCount ?? 0;
+}
+
+export async function removeDemoData(unitId: string): Promise<number> {
+  const removed = await deleteDemoRows(getPool(), unitId);
+  await recomputeUnitCredit(unitId); // real students' credit and levels without the demo
+  return removed;
 }
 
 export async function addDemoData(unitId: string): Promise<{ students: number; explanations: number }> {
@@ -70,9 +91,10 @@ export async function addDemoData(unitId: string): Promise<{ students: number; e
   if (ai.explanations.length < skills.length) throw new Error("The AI returned too few explanations.");
 
   const client = await pool.connect();
+  let explanations = 0;
   try {
     await client.query("BEGIN");
-    await client.query("DELETE FROM students WHERE unit_id = $1 AND is_demo", [unitId]);
+    await deleteDemoRows(client, unitId);
 
     const ids: string[] = [];
     for (const name of DEMO_NAMES) {
@@ -84,71 +106,103 @@ export async function addDemoData(unitId: string): Promise<{ students: number; e
       ids.push(r.rows[0].id);
     }
 
-    // Student i is strong in skill i (mod 3). Everyone else learns it.
-    const strong = (studentIdx: number, skillIdx: number) => skillIdx % ids.length === studentIdx;
-    let explanations = 0;
+    const insertExplanation = async (v: {
+      skillId: string;
+      authorId: string | null;
+      text: string;
+      status: "live" | "pending";
+      checkReason?: string;
+      challengerOf?: string;
+      upvotes?: number;
+      minutesAgo: number;
+    }) => {
+      const r = await client.query<{ id: string }>(
+        `INSERT INTO explanations (skill_id, author_student_id, author_is_teacher, text, status,
+                                   check_status, check_reason, challenger_of, upvotes, is_demo, created_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, true, now() - make_interval(mins => $10))
+         RETURNING id`,
+        [
+          v.skillId,
+          v.authorId,
+          v.authorId === null,
+          v.text,
+          v.status,
+          v.checkReason ? "possible_error" : "ok",
+          v.checkReason ?? null,
+          v.challengerOf ?? null,
+          v.upvotes ?? 0,
+          v.minutesAgo,
+        ],
+      );
+      explanations += 1;
+      return r.rows[0].id;
+    };
+    const attempt = (sid: string, skillId: string, phase: "pre" | "post", correct: number, total: number, minutesAgo: number) =>
+      client.query(
+        `INSERT INTO quiz_attempts (student_id, skill_id, phase, correct, total, score, taken_at)
+         VALUES ($1, $2, $3, $4, $5, $6, now() - make_interval(mins => $7))`,
+        [sid, skillId, phase, correct, total, correct / total, minutesAgo],
+      );
+    const read = async (explanationId: string, sid: string, helped: boolean, minutesAgo: number) => {
+      await client.query(
+        "INSERT INTO views (explanation_id, student_id, opened_at) VALUES ($1, $2, now() - make_interval(mins => $3))",
+        [explanationId, sid, minutesAgo],
+      );
+      await client.query(
+        "INSERT INTO explanation_feedback (explanation_id, student_id, helped, created_at) VALUES ($1, $2, $3, now() - make_interval(mins => $4))",
+        [explanationId, sid, helped, minutesAgo],
+      );
+    };
 
     for (const [k, skill] of skills.entries()) {
       const ex = ai.explanations[k];
-      const expert = k % ids.length;
-      const slipper = (k + 1) % ids.length;
+      const preTotal = Math.max(skill.pre, 1);
+      const postTotal = Math.max(skill.post, 1);
+      const preLow = Math.floor(preTotal / 3);
+      const postLow = Math.round((preLow / preTotal) * postTotal);
 
-      await client.query(
-        "INSERT INTO levels (student_id, skill_id, level) VALUES ($1, $2, $3) ON CONFLICT (student_id, skill_id) DO UPDATE SET level = EXCLUDED.level",
-        [ids[expert], skill.id, k === 0 ? "mentor" : "explainer"],
-      );
-      const clear = await client.query<{ id: string }>(
-        `INSERT INTO explanations (skill_id, author_student_id, text, status, check_status, created_at)
-         VALUES ($1, $2, $3, 'live', 'ok', now() - interval '15 minutes') RETURNING id`,
-        [skill.id, ids[expert], ex.clear],
-      );
-      // On the first skill the mistaken one is a challenge ("I can explain this better") that
-      // went wrong: Knowledge (challenge) and Virtue & Talents (the check catches it) in one.
-      await client.query(
-        `INSERT INTO explanations (skill_id, author_student_id, text, status, check_status, check_reason, challenger_of, created_at)
-         VALUES ($1, $2, $3, 'pending', 'possible_error', $4, $5, now() - interval '10 minutes')`,
-        [skill.id, ids[slipper], ex.mistaken, ex.mistake, k === 0 ? clear.rows[0].id : null],
-      );
-      explanations += 2;
+      // Roles rotate per skill: expert explains it, peerReader learns from the expert,
+      // teacherReader learns from the teacher's explanation only.
+      const expert = ids[k % 3];
+      const peerReader = ids[(k + 1) % 3];
+      const teacherReader = ids[(k + 2) % 3];
 
-      for (const [i, sid] of ids.entries()) {
-        // Pre: strong students ace it, others miss most. Post: learners improve.
-        const preTotal = Math.max(skill.pre, 1);
-        const postTotal = Math.max(skill.post, 1);
-        const preCorrect = strong(i, k) ? preTotal : Math.floor(preTotal / 3);
-        const postCorrect = strong(i, k) ? postTotal : Math.max(postTotal - 1, Math.ceil(postTotal / 2));
-        await client.query(
-          `INSERT INTO quiz_attempts (student_id, skill_id, phase, correct, total, score, taken_at)
-           VALUES ($1, $2, 'pre', $3, $4, $5, now() - interval '22 minutes'),
-                  ($1, $2, 'post', $6, $7, $8, now() - interval '2 minutes')`,
-          [sid, skill.id, preCorrect, preTotal, preCorrect / preTotal, postCorrect, postTotal, postCorrect / postTotal],
-        );
-        if (!strong(i, k) && k === 0 && i === slipper) {
-          // An honest "Still confused" before it clicked (Humility: deal with reality).
-          await client.query(
-            "INSERT INTO explanation_feedback (explanation_id, student_id, helped, created_at) VALUES ($1, $2, false, now() - interval '13 minutes')",
-            [clear.rows[0].id, sid],
-          );
-        }
-        if (!strong(i, k)) {
-          await client.query(
-            "INSERT INTO views (explanation_id, student_id, opened_at) VALUES ($1, $2, now() - interval '12 minutes')",
-            [clear.rows[0].id, sid],
-          );
-          await client.query(
-            "INSERT INTO explanation_feedback (explanation_id, student_id, helped, created_at) VALUES ($1, $2, true, now() - interval '11 minutes')",
-            [clear.rows[0].id, sid],
-          );
-        }
-      }
+      const clearId = await insertExplanation({ skillId: skill.id, authorId: expert, text: ex.clear, status: "live", upvotes: 2, minutesAgo: 18 });
+      const teacherId = await insertExplanation({ skillId: skill.id, authorId: null, text: ex.teacher, status: "live", upvotes: 3, minutesAgo: 19 });
+      // On the first skill the mistaken one is a challenge ("I can explain this better")
+      // that went wrong: Knowledge (challenge) and Virtue & Talents (the check catches it).
+      await insertExplanation({
+        skillId: skill.id,
+        authorId: peerReader,
+        text: ex.mistaken,
+        status: "pending",
+        checkReason: ex.mistake,
+        challengerOf: k === 0 ? clearId : undefined,
+        minutesAgo: 10,
+      });
+
+      await attempt(expert, skill.id, "pre", preTotal, preTotal, 22);
+      await attempt(expert, skill.id, "post", postTotal, postTotal, 2);
+
+      await attempt(peerReader, skill.id, "pre", preLow, preTotal, 22);
+      if (k === 0) await read(clearId, peerReader, false, 14); // honest "still confused" first (Humility)
+      await read(clearId, peerReader, true, 12);
+      await attempt(peerReader, skill.id, "post", postTotal, postTotal, 2); // big gain
+
+      await attempt(teacherReader, skill.id, "pre", preLow, preTotal, 22);
+      await read(teacherId, teacherReader, true, 12); // felt helped (activity)…
+      await attempt(teacherReader, skill.id, "post", Math.min(postTotal, postLow + (postTotal >= 3 ? 1 : 0)), postTotal, 2); // …small gain
     }
 
     await client.query("COMMIT");
-    return { students: ids.length, explanations };
   } catch (err) {
     await client.query("ROLLBACK");
     throw err;
   } finally {
     client.release();
   }
+
+  // Credits, rankings and levels from the new data (with the unit's current PBM setting).
+  await recomputeUnitCredit(unitId);
+  return { students: DEMO_NAMES.length, explanations };
 }

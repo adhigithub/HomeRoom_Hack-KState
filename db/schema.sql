@@ -164,3 +164,6 @@ CREATE TABLE IF NOT EXISTS explanation_scores (
 );
 
 CREATE INDEX IF NOT EXISTS explanation_scores_unit_idx ON explanation_scores (unit_id);
+
+-- Demo teacher explanations aren't tied to a demo student, so they carry their own marker.
+ALTER TABLE explanations ADD COLUMN IF NOT EXISTS is_demo boolean NOT NULL DEFAULT false;
