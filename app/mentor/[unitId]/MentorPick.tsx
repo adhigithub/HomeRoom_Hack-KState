@@ -137,7 +137,7 @@ export function MentorPick({ unitId, topic }: { unitId: string; topic: string })
                 onClick={() => setSelected(i)}
                 aria-pressed={on}
                 className={`w-full rounded border p-4 text-left transition-colors duration-150 ${
-                  on ? "border-pencil bg-chalk/10" : "border-chalk/25 hover:border-chalk/50"
+                  on ? "mentor-glow border-pencil bg-chalk/10" : "border-chalk/25 hover:border-chalk/50"
                 }`}
               >
                 <span className="flex items-start justify-between gap-3">
@@ -168,7 +168,7 @@ export function MentorPick({ unitId, topic }: { unitId: string; topic: string })
             </p>
             <p className="mt-1 text-[14px] text-chalk/75">Your teacher will start it. You can still change your pick.</p>
             {state.pick!.certificateUrl && (
-              <div className="mt-2">
+              <div className="mt-3">
                 <SolanaProof url={state.pick!.certificateUrl} onBoard />
               </div>
             )}

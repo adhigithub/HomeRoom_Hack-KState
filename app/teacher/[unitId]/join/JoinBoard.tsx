@@ -92,7 +92,11 @@ export function JoinBoard({
             className="mt-4 font-mono text-[144px] font-medium leading-none tracking-[0.12em]"
             aria-label={`Join code ${joinCode.split("").join(" ")}`}
           >
-            {joinCode}
+            {joinCode.split("").map((ch, i) => (
+              <span key={i} aria-hidden className="letter-drop" style={{ animationDelay: `${250 + i * 90}ms` }}>
+                {ch}
+              </span>
+            ))}
           </p>
           <p className="mt-6 text-[20px] text-chalk/80">
             Scan the code or type it in. No account needed.
@@ -105,7 +109,7 @@ export function JoinBoard({
           )}
         </div>
 
-        <div className="rounded bg-card p-5">
+        <div className="pop-in rounded bg-card p-5" style={{ animationDelay: "600ms" }}>
           {origin ? (
             <QRCodeSVG value={joinUrl} size={280} fgColor="#1C1F23" bgColor="#FFFFFF" />
           ) : (
@@ -129,7 +133,7 @@ export function JoinBoard({
         ) : (
           <ul className="mt-6 grid grid-cols-4 gap-x-8 gap-y-4">
             {roster.map((s) => (
-              <li key={s.studentId} className="appear truncate text-[28px]">
+              <li key={s.studentId} className="name-pop truncate px-1 text-[28px]">
                 {s.name}
               </li>
             ))}

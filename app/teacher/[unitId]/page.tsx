@@ -104,16 +104,18 @@ async function UnitOverview({ params }: { params: Promise<{ unitId: string }> })
               {unit.alternatives.map((alt, i) => {
                 const picked = unit.nextMission?.index === i;
                 return (
-                  <div key={alt.title} className={picked ? "rounded-[8px] ring-2 ring-pencil ring-offset-2 ring-offset-paper" : ""}>
-                    <MissionCard
-                      mission={alt}
-                      eyebrow={picked ? `Picked by ${unit.nextMission!.pickedBy ?? "a Mentor"} (Mentor)` : "Option"}
-                      compact
-                    />
+                  <div key={alt.title}>
+                    <div className={picked ? "mentor-glow" : ""}>
+                      <MissionCard
+                        mission={alt}
+                        eyebrow={picked ? `Picked by ${unit.nextMission!.pickedBy ?? "a Mentor"} (Mentor)` : "Option"}
+                        compact
+                      />
+                    </div>
                     {picked && (
-                      <div className="mt-3">
+                      <div className="mt-4">
                         {unit.nextMission!.tx && (
-                          <div className="mb-2">
+                          <div className="mb-3">
                             <SolanaProof url={explorerTxUrl(unit.nextMission!.tx)} />
                           </div>
                         )}

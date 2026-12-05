@@ -54,7 +54,7 @@ export function JoinScreenModal({
         ref={dialogRef}
         onClose={() => setOpen(false)}
         aria-label={`Join screen for ${topic}`}
-        className="fixed inset-0 m-0 h-dvh max-h-none w-dvw max-w-none overflow-y-auto bg-board p-0 text-chalk backdrop:bg-ink/60"
+        className="join-dialog fixed inset-0 m-0 h-dvh max-h-none w-dvw max-w-none overflow-y-auto bg-board p-0 text-chalk backdrop:bg-ink/60"
       >
         {/* Only mounted while open, so the roster isn't polled in the background. */}
         {open && (
