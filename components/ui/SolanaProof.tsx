@@ -9,7 +9,7 @@ export function SolanaProof({ url, onBoard = false }: { url: string; onBoard?: b
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      title="Open the public record on Solana Explorer. No names are stored on-chain."
+      title="See the record on Solana Explorer"
       className={`shine pop-in group flex items-center gap-3 rounded-[6px] border p-3 transition-colors duration-150 ${
         onBoard
           ? "border-chalk/40 bg-chalk/10 text-chalk hover:border-chalk/70"
@@ -27,7 +27,7 @@ export function SolanaProof({ url, onBoard = false }: { url: string; onBoard?: b
       <span className="min-w-0 flex-1">
         <span className="block text-[15px] font-semibold leading-tight">Verified on Solana</span>
         <span className={`block text-[13px] leading-snug ${onBoard ? "text-chalk/75" : "text-ink-soft"}`}>
-          Mentor certificate · public record, no names
+          Permanent proof they earned Mentor. No names shared.
         </span>
       </span>
       <span
