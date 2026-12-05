@@ -11,7 +11,12 @@ function createPool() {
   if (!connectionString) {
     throw new Error("DATABASE_URL is not set. Add it to .env.local.");
   }
-  return new Pool({ connectionString, max: 5 });
+  const pool = new Pool({ connectionString, max: 5 });
+  // An idle connection dropped by the network (Wi-Fi blip, DB restart) emits "error"
+  // on the pool. Without a listener that crashes the whole server; log it instead.
+  // The pool discards the broken connection and opens a new one on the next query.
+  pool.on("error", (err) => console.error("[db] idle connection error:", err.message));
+  return pool;
 }
 
 export function getPool(): Pool {
