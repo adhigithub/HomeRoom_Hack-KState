@@ -48,3 +48,47 @@ CREATE TABLE IF NOT EXISTS questions (
 
 CREATE INDEX IF NOT EXISTS questions_unit_phase_idx
   ON questions (unit_id, phase, position);
+
+-- Step 4 (explanation board). author_student_id is null for the teacher's own.
+-- status: pending (Learner, awaiting teacher) | live | flagged (shown with reason) | hidden.
+CREATE TABLE IF NOT EXISTS explanations (
+  id                 uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  skill_id           uuid NOT NULL REFERENCES skills(id) ON DELETE CASCADE,
+  author_student_id  uuid REFERENCES students(id) ON DELETE CASCADE,
+  author_is_teacher  boolean NOT NULL DEFAULT false,
+  text               text NOT NULL,
+  source             text NOT NULL DEFAULT 'typed' CHECK (source IN ('typed', 'voice')),
+  status             text NOT NULL DEFAULT 'pending'
+                     CHECK (status IN ('pending', 'live', 'flagged', 'hidden')),
+  check_status       text NOT NULL DEFAULT 'ok' CHECK (check_status IN ('ok', 'possible_error')),
+  check_reason       text,
+  challenger_of      uuid REFERENCES explanations(id) ON DELETE SET NULL,
+  upvotes            int  NOT NULL DEFAULT 0,
+  created_at         timestamptz NOT NULL DEFAULT now(),
+  CHECK (author_is_teacher OR author_student_id IS NOT NULL)
+);
+
+CREATE INDEX IF NOT EXISTS explanations_skill_idx ON explanations (skill_id, created_at);
+
+-- Every time a student opens an explanation. Time-series (hypertable on opened_at):
+-- the credit engine only counts opens before the reader's post-quiz.
+CREATE TABLE IF NOT EXISTS views (
+  id              uuid NOT NULL DEFAULT gen_random_uuid(),
+  explanation_id  uuid NOT NULL REFERENCES explanations(id) ON DELETE CASCADE,
+  student_id      uuid NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  opened_at       timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (id, opened_at)
+);
+
+SELECT create_hypertable('views', by_range('opened_at'), if_not_exists => TRUE);
+
+CREATE INDEX IF NOT EXISTS views_explanation_idx ON views (explanation_id, student_id);
+CREATE INDEX IF NOT EXISTS views_student_idx ON views (student_id, opened_at DESC);
+
+-- Level per student per skill (§5.3). Missing row = learner. Written by the credit engine.
+CREATE TABLE IF NOT EXISTS levels (
+  student_id  uuid NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  skill_id    uuid NOT NULL REFERENCES skills(id) ON DELETE CASCADE,
+  level       text NOT NULL DEFAULT 'learner' CHECK (level IN ('learner', 'explainer', 'mentor')),
+  PRIMARY KEY (student_id, skill_id)
+);

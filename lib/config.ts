@@ -11,6 +11,10 @@ export const DISPLAY_NAME_MAX = 30;
 // Live roster and other "real-time" screens poll at this interval.
 export const POLL_INTERVAL_MS = 2000;
 
+// Explanations (step 4).
+export const EXPLANATION_MIN_CHARS = 20;
+export const EXPLANATION_MAX_CHARS = 1200;
+
 // Level thresholds (§5.3). Demo design choices.
 export const MASTERY_SCORE = 0.8;
 export const EXPLAINER_MIN_CREDITS = 3;

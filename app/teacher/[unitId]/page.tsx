@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { ButtonLink } from "@/components/ui/Button";
 import { MathText } from "@/components/ui/MathText";
 import { MissionCard } from "@/components/ui/MissionCard";
 import { TeacherHeader } from "@/components/ui/TeacherHeader";
@@ -43,7 +44,12 @@ async function UnitOverview({ params }: { params: Promise<{ unitId: string }> })
             </p>
             <h1 className="mt-1 font-display text-[36px] font-semibold leading-tight">{unit.topic}</h1>
           </div>
-          <JoinScreenModal unitId={unit.unitId} topic={unit.topic} joinCode={unit.joinCode} />
+          <div className="flex flex-wrap gap-3">
+            <ButtonLink href={`/teacher/${unit.unitId}/board`} variant="secondary">
+              Explanation board
+            </ButtonLink>
+            <JoinScreenModal unitId={unit.unitId} topic={unit.topic} joinCode={unit.joinCode} />
+          </div>
         </div>
 
         <div className="mt-8">

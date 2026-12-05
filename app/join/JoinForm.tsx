@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { DISPLAY_NAME_MAX, JOIN_CODE_LENGTH } from "@/lib/config";
 import { normalizeJoinCode } from "@/lib/joinCode";
@@ -41,6 +42,12 @@ export function JoinForm() {
           <p className="label">Join code</p>
           <p className="mt-1 font-mono text-[20px] tracking-[0.12em]">{alreadyJoined.joinCode}</p>
         </div>
+        <Link
+          href={`/learn/${alreadyJoined.unitId}`}
+          className="mt-4 flex h-12 w-full items-center justify-center rounded-sm border border-rule bg-card text-[16px] font-medium text-ink"
+        >
+          Open the explanation board
+        </Link>
         <button
           type="button"
           onClick={() => clearStudentSession()}
