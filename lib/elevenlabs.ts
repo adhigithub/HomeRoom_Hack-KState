@@ -42,7 +42,9 @@ export async function transcribe(audio: Blob, filename: string): Promise<string>
   form.append("tag_audio_events", "false"); // no "(laughs)" in explanations
   form.append("diarize", "false");
 
-  const res = await fetch(`${ELEVENLABS_API}/speech-to-text?enable_logging=false`, {
+  // Note: enable_logging=false ("zero retention") is enterprise-only, so ElevenLabs keeps its
+  // normal request logs. HomeRoom itself never stores the audio.
+  const res = await fetch(`${ELEVENLABS_API}/speech-to-text`, {
     method: "POST",
     headers: { "xi-api-key": apiKey() },
     body: form,
