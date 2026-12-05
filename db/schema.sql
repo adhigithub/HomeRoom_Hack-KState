@@ -173,3 +173,6 @@ ALTER TABLE explanations ADD COLUMN IF NOT EXISTS is_demo boolean NOT NULL DEFAU
 ALTER TABLE units ADD COLUMN IF NOT EXISTS next_mission jsonb;
 ALTER TABLE units ADD COLUMN IF NOT EXISTS next_mission_by uuid REFERENCES students(id) ON DELETE SET NULL;
 ALTER TABLE units ADD COLUMN IF NOT EXISTS next_mission_at timestamptz;
+
+-- Mentor certificate on Solana devnet: signature of the memo written when the pick was made.
+ALTER TABLE units ADD COLUMN IF NOT EXISTS next_mission_tx text;

@@ -56,7 +56,7 @@ async function deleteDemoRows(db: Pool | PoolClient, unitId: string) {
     [unitId],
   );
   await db.query(
-    `UPDATE units SET next_mission = NULL, next_mission_by = NULL, next_mission_at = NULL
+    `UPDATE units SET next_mission = NULL, next_mission_by = NULL, next_mission_at = NULL, next_mission_tx = NULL
       WHERE id = $1 AND next_mission_by IN (SELECT id FROM students WHERE unit_id = $1 AND is_demo)`,
     [unitId],
   );

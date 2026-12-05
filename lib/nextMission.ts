@@ -1,12 +1,20 @@
 import "server-only";
 import { query } from "./db";
 import type { Mission } from "./units";
+import { explorerTxUrl, recordMentorCertificate } from "./solana";
 
 // Mentor picks the next mission (HomeRoom.md §5.3, demo step 5). Decision rights are earned:
 // only a student who reached Mentor (credit engine, lib/credit.ts) can choose, from the
 // 3 alternatives the AI wrote with the unit. Any Mentor may change the pick; the latest wins.
 
-export type NextMissionPick = { index: number; mission: Mission; pickedBy: string | null; pickedAt: string };
+export type NextMissionPick = {
+  index: number;
+  mission: Mission;
+  pickedBy: string | null;
+  pickedAt: string;
+  /** Solana devnet Explorer link for the Mentor certificate, when one was written. */
+  certificateUrl: string | null;
+};
 
 export type MentorState = {
   unitId: string;
@@ -20,11 +28,12 @@ type Row = {
   alternatives: Mission[] | null;
   next_mission: { index: number; mission: Mission } | null;
   next_mission_at: Date | null;
+  next_mission_tx: string | null;
   picked_by: string | null;
 };
 
 const UNIT_SQL = `
-  SELECT u.id, u.mission->'alternatives' AS alternatives, u.next_mission, u.next_mission_at,
+  SELECT u.id, u.mission->'alternatives' AS alternatives, u.next_mission, u.next_mission_at, u.next_mission_tx,
          s.display_name AS picked_by
     FROM units u LEFT JOIN students s ON s.id = u.next_mission_by
    WHERE u.id = $1`;
@@ -36,6 +45,7 @@ const toPick = (r: Row): NextMissionPick | null =>
         mission: r.next_mission.mission,
         pickedBy: r.picked_by,
         pickedAt: (r.next_mission_at ?? new Date()).toISOString(),
+        certificateUrl: r.next_mission_tx ? explorerTxUrl(r.next_mission_tx) : null,
       }
     : null;
 
@@ -83,9 +93,20 @@ export async function pickNextMission(studentId: string, index: number): Promise
   if (!mission) throw new PickError("Pick one of the missions shown.", 400);
 
   await query(
-    `UPDATE units SET next_mission = $2::jsonb, next_mission_by = $3, next_mission_at = now() WHERE id = $1`,
+    `UPDATE units SET next_mission = $2::jsonb, next_mission_by = $3, next_mission_at = now(), next_mission_tx = NULL
+      WHERE id = $1`,
     [state.unitId, JSON.stringify({ index, mission }), studentId],
   );
+
+  // Mentor certificate on Solana devnet (lib/solana.ts). Never blocks the pick: null on failure.
+  const tx = await recordMentorCertificate({ unitId: state.unitId, studentId, missionTitle: mission.title });
+  if (tx) {
+    // Only if this pick is still the latest one.
+    await query(
+      `UPDATE units SET next_mission_tx = $3 WHERE id = $1 AND next_mission_by = $2 AND next_mission->>'index' = $4`,
+      [state.unitId, studentId, tx, String(index)],
+    );
+  }
   const pick = await getNextMissionPick(state.unitId);
   return pick!;
 }

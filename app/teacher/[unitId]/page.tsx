@@ -4,8 +4,10 @@ import { ButtonLink } from "@/components/ui/Button";
 import { MathText } from "@/components/ui/MathText";
 import { LiveRefresh } from "@/components/ui/LiveRefresh";
 import { MissionCard } from "@/components/ui/MissionCard";
+import { SolanaProof } from "@/components/ui/SolanaProof";
 import { TeacherHeader } from "@/components/ui/TeacherHeader";
 import { getPhoneOrigin } from "@/lib/publicOrigin";
+import { explorerTxUrl } from "@/lib/solana";
 import { getUnit, type Question, type Skill } from "@/lib/units";
 import { JoinScreenModal } from "./join/JoinScreenModal";
 import { CreditFlow } from "./CreditFlow";
@@ -110,6 +112,11 @@ async function UnitOverview({ params }: { params: Promise<{ unitId: string }> })
                     />
                     {picked && (
                       <div className="mt-3">
+                        {unit.nextMission!.tx && (
+                          <div className="mb-2">
+                            <SolanaProof url={explorerTxUrl(unit.nextMission!.tx)} />
+                          </div>
+                        )}
                         <StartNextUnit
                           topic={unit.topic}
                           grade={unit.grade}

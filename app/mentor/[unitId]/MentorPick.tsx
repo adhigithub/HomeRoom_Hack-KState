@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Check } from "lucide-react";
 import { MathText } from "@/components/ui/MathText";
+import { SolanaProof } from "@/components/ui/SolanaProof";
 import { Wordmark } from "@/components/ui/Wordmark";
 import type { MentorState } from "@/lib/nextMission";
 import { useHydrated } from "@/lib/useHydrated";
@@ -166,6 +167,11 @@ export function MentorPick({ unitId, topic }: { unitId: string; topic: string })
               Saved. Your class&apos;s next mission: <span className="font-medium">{state.pick!.mission.title}</span>
             </p>
             <p className="mt-1 text-[14px] text-chalk/75">Your teacher will start it. You can still change your pick.</p>
+            {state.pick!.certificateUrl && (
+              <div className="mt-2">
+                <SolanaProof url={state.pick!.certificateUrl} onBoard />
+              </div>
+            )}
             <div className="mt-4">{back}</div>
           </div>
         ) : (
