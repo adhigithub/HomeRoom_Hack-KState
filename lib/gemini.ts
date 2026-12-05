@@ -1,5 +1,5 @@
 import "server-only";
-import { GoogleGenAI } from "@google/genai";
+import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import { z } from "zod";
 import { GEMINI_MODEL } from "./config";
 
@@ -24,7 +24,7 @@ export class GeminiError extends Error {}
 export async function generateJson<T>(
   schema: z.ZodType<T>,
   prompt: string,
-  opts: { system?: string; temperature?: number } = {},
+  opts: { system?: string; temperature?: number; thinking?: ThinkingLevel } = {},
 ): Promise<T> {
   const jsonSchema = z.toJSONSchema(schema);
   let lastProblem = "";
@@ -42,6 +42,7 @@ export async function generateJson<T>(
           temperature: opts.temperature ?? 0.7,
           responseMimeType: "application/json",
           responseJsonSchema: jsonSchema,
+          ...(opts.thinking ? { thinkingConfig: { thinkingLevel: opts.thinking } } : {}),
         },
       });
 
