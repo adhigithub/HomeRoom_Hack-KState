@@ -152,12 +152,34 @@ Return JSON with:
   - Wrap every math expression in \\( ... \\), in prompts and in every choice, even a short one like \\( 4 \\times 6 \\).`;
 }
 
-export async function generateMission(topic: string, grade: string): Promise<MissionOutput> {
-  return generateJson(MissionOutputSchema, missionPrompt(topic, grade), {
+/** A mission chosen ahead of time (a Mentor's pick for the next unit). */
+export type FixedMission = { title: string; whoItHelps: string; whyItMatters: string; whyItMattersToYou?: string };
+
+function fixedMissionNote(m: FixedMission): string {
+  return `
+
+This unit continues the class's previous one. A student Mentor already chose its mission, so use it exactly:
+- mission_title: ${m.title}
+- who_it_helps: ${m.whoItHelps}
+- why_it_matters: ${m.whyItMatters}
+Write the 3 skills and both quizzes for this mission. The 3 alternatives should be new angles, not this one.`;
+}
+
+export async function generateMission(topic: string, grade: string, fixed?: FixedMission): Promise<MissionOutput> {
+  const out = await generateJson(MissionOutputSchema, missionPrompt(topic, grade) + (fixed ? fixedMissionNote(fixed) : ""), {
     system: SYSTEM,
     temperature: 0.6,
     // Gemini: LOW keeps the teacher's wait short while still checking quiz math.
     // Groq (gpt-oss-120b) got quiz answers wrong at low; medium checked out (~11 s).
     thinking: aiProvider() === "groq" ? "medium" : "low",
   });
+  if (!fixed) return out;
+  // Keep the Mentor's mission word for word.
+  return {
+    ...out,
+    mission_title: fixed.title,
+    who_it_helps: fixed.whoItHelps,
+    why_it_matters: fixed.whyItMatters,
+    student_connection: fixed.whyItMattersToYou ?? out.student_connection,
+  };
 }

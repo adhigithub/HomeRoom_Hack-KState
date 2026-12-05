@@ -79,13 +79,28 @@ test("extra gain is split across distinct helpers", () => {
   assert.deepEqual(r.credits, [{ helperStudentId: "jordan", learnerStudentId: "maya", skillId: S, amount: 1 }]);
 });
 
-test("levels: mastery makes an Explainer; a flag drops you to Learner", () => {
+test("levels: mastery makes an Explainer, mastery + enough credit a Mentor; a flag drops you to Learner", () => {
   const r = computeCredit(scenario());
   const level = (s: string) => r.levels.find((l) => l.studentId === s)!.level;
   assert.equal(level("maya"), "explainer"); // post 5/5 ≥ 80%
-  assert.equal(level("jordan"), "explainer"); // mastery, but only 2 of 10 credits for Mentor
+  assert.equal(level("jordan"), "mentor"); // mastery on every skill + 2 credits (bar is 2 in a class of 4)
   assert.equal(level("alex"), "learner"); // flagged explanation
   assert.equal(level("priya"), "explainer"); // 4/5 = 80%
+});
+
+test("levels: the Mentor credit bar scales with class size", () => {
+  const input = scenario();
+  // Same Jordan, but in a class of 12 who took both quizzes the bar is 6: he stays an Explainer.
+  // (The 8 newcomers don't improve, which lowers the class average: Jordan gets ~2.7, still < 6.)
+  for (const s of ["a", "b", "c", "d", "e", "f", "g", "h"]) {
+    input.studentIds.push(s);
+    input.attempts.push(
+      { studentId: s, skillId: S, phase: "pre", correct: 2, total: 5, takenAt: t(0) },
+      { studentId: s, skillId: S, phase: "post", correct: 2, total: 5, takenAt: t(30) },
+    );
+  }
+  const r = computeCredit(input);
+  assert.equal(r.levels.find((l) => l.studentId === "jordan")!.level, "explainer");
 });
 
 test("levels: mastery on every skill + 10 credits makes a Mentor", () => {

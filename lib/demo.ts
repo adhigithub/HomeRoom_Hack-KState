@@ -4,6 +4,7 @@ import { z } from "zod";
 import { generateJson } from "./ai";
 import { recomputeUnitCredit } from "./creditStore";
 import { getPool } from "./db";
+import { pickNextMission } from "./nextMission";
 
 // "Add demo classmates" for the teacher (makes the app demo-able with one phone).
 // Three demo students, each strong in one skill, with real AI-written explanations.
@@ -52,6 +53,11 @@ async function deleteDemoRows(db: Pool | PoolClient, unitId: string) {
   // ON DELETE CASCADE takes their explanations, views, feedback, quiz attempts, levels and credits.
   await db.query(
     "DELETE FROM explanations e USING skills k WHERE e.skill_id = k.id AND k.unit_id = $1 AND e.is_demo",
+    [unitId],
+  );
+  await db.query(
+    `UPDATE units SET next_mission = NULL, next_mission_by = NULL, next_mission_at = NULL
+      WHERE id = $1 AND next_mission_by IN (SELECT id FROM students WHERE unit_id = $1 AND is_demo)`,
     [unitId],
   );
   const res = await db.query("DELETE FROM students WHERE unit_id = $1 AND is_demo", [unitId]);
@@ -161,11 +167,13 @@ export async function addDemoData(unitId: string): Promise<{ students: number; e
       const preLow = Math.floor(preTotal / 3);
       const postLow = Math.round((preLow / preTotal) * postTotal);
 
-      // Roles rotate per skill: expert explains it, peerReader learns from the expert,
-      // teacherReader learns from the teacher's explanation only.
-      const expert = ids[k % 3];
-      const peerReader = ids[(k + 1) % 3];
-      const teacherReader = ids[(k + 2) % 3];
+      // Roles per skill: expert explains it, peerReader learns from the expert,
+      // teacherReader learns from the teacher's explanation only. Priya (ids[0]) explains
+      // skills 1 and 3 and learns skill 2 from Marcus, so she masters everything and earns
+      // enough credit to reach Mentor (then picks the next mission, below).
+      const [priya, marcus, lena] = ids;
+      const [expert, peerReader, teacherReader] =
+        k % 3 === 0 ? [priya, marcus, lena] : k % 3 === 1 ? [marcus, priya, lena] : [priya, lena, marcus];
 
       const clearId = await insertExplanation({ skillId: skill.id, authorId: expert, text: ex.clear, status: "live", upvotes: 2, minutesAgo: 18 });
       const teacherId = await insertExplanation({ skillId: skill.id, authorId: null, text: ex.teacher, status: "live", upvotes: 3, minutesAgo: 19 });
@@ -204,5 +212,14 @@ export async function addDemoData(unitId: string): Promise<{ students: number; e
 
   // Credits, rankings and levels from the new data (with the unit's current PBM setting).
   await recomputeUnitCredit(unitId);
+
+  // If Priya reached Mentor, she uses her earned decision right: pick the next mission.
+  const priyaId = (
+    await pool.query<{ id: string }>(
+      "SELECT id FROM students WHERE unit_id = $1 AND is_demo AND display_name = $2",
+      [unitId, DEMO_NAMES[0]],
+    )
+  ).rows[0]?.id;
+  if (priyaId) await pickNextMission(priyaId, 0).catch(() => {});
   return { students: DEMO_NAMES.length, explanations };
 }

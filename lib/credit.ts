@@ -4,7 +4,7 @@
 // Gains are measured in quiz questions: a skill's gain is (post correct − pre correct).
 // So "+2.0 lift" means "2 more questions right than the class average".
 
-import { EXPLAINER_MIN_CREDITS, MASTERY_SCORE, MENTOR_MIN_CREDITS } from "./config";
+import { EXPLAINER_MIN_CREDITS, MASTERY_SCORE, mentorMinCredits } from "./config";
 
 export type Level = "learner" | "explainer" | "mentor";
 
@@ -230,13 +230,15 @@ export function computeCredit(input: CreditInput): CreditResult {
       return !!a && a.correct / a.total >= MASTERY_SCORE;
     };
 
+    // The bar scales with the students who took both quizzes (the class that was measured).
+    const mentorBar = mentorMinCredits(new Set(gains.map((g) => g.studentId)).size);
     for (const studentId of studentIds) {
       const anyFlag = skillIds.some((k) => flaggedOn.has(key(studentId, k)));
       const isMentor =
         skillIds.length > 0 &&
         !anyFlag &&
         skillIds.every((k) => mastered(studentId, k)) &&
-        (creditTotal.get(studentId) ?? 0) >= MENTOR_MIN_CREDITS;
+        (creditTotal.get(studentId) ?? 0) >= mentorBar;
 
       for (const skillId of skillIds) {
         let level: Level = "learner";

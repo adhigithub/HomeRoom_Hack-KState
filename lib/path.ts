@@ -20,6 +20,10 @@ export type StudentPath = {
   preDone: boolean;
   postDone: boolean;
   skills: PathSkill[];
+  /** Reached Mentor (credit engine) and so may pick the next mission. */
+  isMentor: boolean;
+  /** The next mission's title, if a Mentor has picked one. */
+  nextMission: string | null;
 };
 
 export async function getStudentPath(studentId: string, unitId: string): Promise<StudentPath | null> {
@@ -63,6 +67,13 @@ export async function getStudentPath(studentId: string, unitId: string): Promise
     [studentId, unitId],
   );
 
+  const [extra] = await query<{ is_mentor: boolean; next_title: string | null }>(
+    `SELECT EXISTS (SELECT 1 FROM levels l JOIN skills k ON k.id = l.skill_id
+                     WHERE l.student_id = $1 AND k.unit_id = $2 AND l.level = 'mentor') AS is_mentor,
+            (SELECT next_mission->'mission'->>'title' FROM units WHERE id = $2) AS next_title`,
+    [studentId, unitId],
+  );
+
   const skills: PathSkill[] = rows.map((r) => {
     const mastered = r.pre_score !== null && Number(r.pre_score) >= MASTERY_SCORE;
     const mode: PathMode = mastered ? "explain" : "learn";
@@ -80,6 +91,8 @@ export async function getStudentPath(studentId: string, unitId: string): Promise
     preDone: skills.some((s) => s.pre !== null),
     postDone: post.n > 0,
     skills,
+    isMentor: Boolean(extra?.is_mentor),
+    nextMission: extra?.next_title ?? null,
   };
 }
 

@@ -5,12 +5,21 @@ import { generateMission, type MissionOutput } from "@/lib/mission";
 import { createUnit, type MissionSource } from "@/lib/units";
 
 // POST /api/units — step 1: teacher creates a unit (HomeRoom.md §8).
-// Body: { topic, grade, teacherName? }. teacherName is optional (defaults to "Teacher").
+// Body: { topic, grade, teacherName?, mission? }. teacherName defaults to "Teacher".
+// mission: a Mentor's pick from the previous unit; the AI writes skills and quizzes for it.
 
 const BodySchema = z.object({
   topic: z.string().trim().min(2, "Enter a topic.").max(120),
   grade: z.string().trim().min(1, "Enter a grade.").max(40),
   teacherName: z.string().trim().max(60).optional(),
+  mission: z
+    .object({
+      title: z.string().trim().min(3).max(160),
+      whoItHelps: z.string().trim().max(600),
+      whyItMatters: z.string().trim().max(900),
+      whyItMattersToYou: z.string().trim().max(600).optional(),
+    })
+    .optional(),
 });
 
 export async function POST(request: Request) {
@@ -31,10 +40,10 @@ export async function POST(request: Request) {
   let generated: MissionOutput;
   let source: MissionSource = aiProvider();
   try {
-    generated = await generateMission(body.topic, body.grade);
+    generated = await generateMission(body.topic, body.grade, body.mission);
   } catch (err) {
     console.error("[units] mission generation failed:", err);
-    if (!matchesArcLength(body.topic)) {
+    if (body.mission || !matchesArcLength(body.topic)) {
       return Response.json(
         { error: "Couldn't write a mission for that topic. Try again." },
         { status: 502 },

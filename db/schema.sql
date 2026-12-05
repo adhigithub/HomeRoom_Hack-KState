@@ -167,3 +167,9 @@ CREATE INDEX IF NOT EXISTS explanation_scores_unit_idx ON explanation_scores (un
 
 -- Demo teacher explanations aren't tied to a demo student, so they carry their own marker.
 ALTER TABLE explanations ADD COLUMN IF NOT EXISTS is_demo boolean NOT NULL DEFAULT false;
+
+-- Mentor picks the next mission (HomeRoom.md §5.3): one of units.mission.alternatives.
+-- next_mission holds the chosen mission; the picker must be a Mentor in this unit.
+ALTER TABLE units ADD COLUMN IF NOT EXISTS next_mission jsonb;
+ALTER TABLE units ADD COLUMN IF NOT EXISTS next_mission_by uuid REFERENCES students(id) ON DELETE SET NULL;
+ALTER TABLE units ADD COLUMN IF NOT EXISTS next_mission_at timestamptz;

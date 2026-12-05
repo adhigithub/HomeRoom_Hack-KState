@@ -15,7 +15,14 @@ type PathSkill = {
   mode: "learn" | "explain";
   done: boolean;
 };
-type StudentPath = { studentName: string; preDone: boolean; postDone: boolean; skills: PathSkill[] };
+type StudentPath = {
+  studentName: string;
+  preDone: boolean;
+  postDone: boolean;
+  skills: PathSkill[];
+  isMentor: boolean;
+  nextMission: string | null;
+};
 type Mission = { title: string; whyItMattersToYou?: string; whyItMatters: string };
 
 const primary =
@@ -68,6 +75,25 @@ export function PathView({ unitId, topic, mission }: { unitId: string; topic: st
     <>
       {header}
       <main className="mx-auto w-full max-w-[480px] px-4 py-6">
+        {/* Earned decision right: a Mentor picks the class's next mission. */}
+        {path?.isMentor && (
+          <Link
+            href={`/mentor/${unitId}`}
+            className="mb-6 block rounded border border-pencil bg-board p-4 text-chalk"
+          >
+            <span className="inline-block rounded-sm border border-pencil bg-pencil/15 px-1.5 text-[11px] font-medium uppercase tracking-[0.08em] text-pencil">
+              Mentor
+            </span>
+            <span className="mt-2 block font-display text-[22px] font-semibold leading-tight">
+              {path.nextMission ? "You picked the next mission" : "You earned it. Pick your class's next mission."}
+            </span>
+            <span className="mt-1 flex items-center gap-1 text-[15px] text-chalk/80">
+              {path.nextMission ?? "Choose from 3 missions"}
+              <ChevronRight size={18} strokeWidth={1.5} aria-hidden />
+            </span>
+          </Link>
+        )}
+
         {/* Vision: every unit starts from the mission. */}
         <section className="rounded border border-rule border-l-4 border-l-board bg-card p-4">
           <p className="label">Your mission</p>

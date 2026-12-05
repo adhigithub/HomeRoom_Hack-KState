@@ -19,6 +19,11 @@ export const EXPLANATION_MAX_CHARS = 1200;
 export const MASTERY_SCORE = 0.8;
 export const EXPLAINER_MIN_CREDITS = 3;
 export const MENTOR_MIN_CREDITS = 10;
+// Mentor's credit bar scales with class size (students who took both quizzes) so a small
+// class can reach it: half a credit per student, at least 1, at most MENTOR_MIN_CREDITS (10 in a class of 20+).
+export const MENTOR_CREDITS_PER_STUDENT = 0.5;
+export const mentorMinCredits = (classSize: number) =>
+  Math.min(MENTOR_MIN_CREDITS, Math.max(1, classSize * MENTOR_CREDITS_PER_STUDENT));
 
 // AI for missions, quizzes, checks and translation (see lib/ai.ts for the switch).
 // Groq is used when GROQ_API_KEY is set; Gemini otherwise. Override models in .env.local.

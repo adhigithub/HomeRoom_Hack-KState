@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ButtonLink } from "@/components/ui/Button";
 import { MathText } from "@/components/ui/MathText";
+import { LiveRefresh } from "@/components/ui/LiveRefresh";
 import { MissionCard } from "@/components/ui/MissionCard";
 import { TeacherHeader } from "@/components/ui/TeacherHeader";
 import { getPhoneOrigin } from "@/lib/publicOrigin";
@@ -9,6 +10,7 @@ import { getUnit, type Question, type Skill } from "@/lib/units";
 import { JoinScreenModal } from "./join/JoinScreenModal";
 import { CreditFlow } from "./CreditFlow";
 import { PbmTracker } from "./PbmTracker";
+import { StartNextUnit } from "./StartNextUnit";
 
 // Teacher's unit page: mission, skills, quiz preview, link to the join screen.
 
@@ -40,6 +42,8 @@ async function UnitOverview({ params }: { params: Promise<{ unitId: string }> })
   return (
     <>
       <TeacherHeader unitName={unit.topic} joinCode={unit.joinCode} />
+      {/* Picks up a Mentor's choice of next mission without a manual reload. */}
+      <LiveRefresh everyMs={8000} />
       <main className="mx-auto w-full max-w-[1120px] px-6 py-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -90,12 +94,33 @@ async function UnitOverview({ params }: { params: Promise<{ unitId: string }> })
           <section className="mt-12">
             <h2 className="label">Next missions a Mentor can pick</h2>
             <p className="mt-1 max-w-[68ch] text-[15px] text-ink-soft">
-              At the end of the unit, a student who reaches Mentor chooses one of these for the next unit.
+              {unit.nextMission
+                ? `${unit.nextMission.pickedBy ?? "A Mentor"} earned Mentor by helping classmates improve, and picked the class's next mission.`
+                : "At the end of the unit, a student who reaches Mentor chooses one of these for the next unit."}
             </p>
             <div className="mt-4 grid gap-4 md:grid-cols-3">
-              {unit.alternatives.map((alt) => (
-                <MissionCard key={alt.title} mission={alt} eyebrow="Option" compact />
-              ))}
+              {unit.alternatives.map((alt, i) => {
+                const picked = unit.nextMission?.index === i;
+                return (
+                  <div key={alt.title} className={picked ? "rounded-[8px] ring-2 ring-pencil ring-offset-2 ring-offset-paper" : ""}>
+                    <MissionCard
+                      mission={alt}
+                      eyebrow={picked ? `Picked by ${unit.nextMission!.pickedBy ?? "a Mentor"} (Mentor)` : "Option"}
+                      compact
+                    />
+                    {picked && (
+                      <div className="mt-3">
+                        <StartNextUnit
+                          topic={unit.topic}
+                          grade={unit.grade}
+                          teacherName={unit.teacherName}
+                          mission={alt}
+                        />
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </section>
         )}

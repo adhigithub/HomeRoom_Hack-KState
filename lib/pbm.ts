@@ -101,8 +101,13 @@ export async function getPbmStats(unitId: string): Promise<PbmStats> {
     `WITH ${LATEST}
      SELECT (SELECT count(*) FROM latest WHERE phase = 'pre' AND score >= $2)::int AS explaining,
             (SELECT count(*) FROM latest WHERE phase = 'pre' AND score < $2)::int AS learning,
-            (SELECT count(*) FROM levels l JOIN skills k ON k.id = l.skill_id WHERE k.unit_id = $1 AND l.level = 'explainer')::int AS explainers,
-            (SELECT count(*) FROM levels l JOIN skills k ON k.id = l.skill_id WHERE k.unit_id = $1 AND l.level = 'mentor')::int AS mentors`,
+            -- Students, not (student, skill) rows: a Mentor is a Mentor on every skill.
+            (SELECT count(DISTINCT l.student_id) FROM levels l JOIN skills k ON k.id = l.skill_id
+              WHERE k.unit_id = $1 AND l.level = 'explainer'
+                AND NOT EXISTS (SELECT 1 FROM levels m JOIN skills mk ON mk.id = m.skill_id
+                                 WHERE mk.unit_id = $1 AND m.student_id = l.student_id AND m.level = 'mentor'))::int AS explainers,
+            (SELECT count(DISTINCT l.student_id) FROM levels l JOIN skills k ON k.id = l.skill_id
+              WHERE k.unit_id = $1 AND l.level = 'mentor')::int AS mentors`,
     [unitId, MASTERY_SCORE],
   );
 

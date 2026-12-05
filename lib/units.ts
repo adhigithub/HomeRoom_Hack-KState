@@ -32,6 +32,8 @@ export type UnitDetail = {
   grade: string;
   mission: Mission;
   alternatives: Mission[];
+  /** A Mentor's pick from alternatives, if any. */
+  nextMission: { index: number; mission: Mission; pickedBy: string | null } | null;
   skills: Skill[];
   preQuiz: Question[];
   postQuiz: Question[];
@@ -137,6 +139,7 @@ export async function createUnit(
       grade: input.grade,
       mission,
       alternatives,
+      nextMission: null,
       skills,
       preQuiz,
       postQuiz,
@@ -161,8 +164,13 @@ export async function getUnit(unitId: string): Promise<UnitDetail | null> {
     topic: string;
     grade: string;
     mission: StoredMission | null;
+    next_mission: { index: number; mission: Mission } | null;
+    picked_by: string | null;
   }>(
-    `SELECT id, join_code, teacher_name, topic, grade, mission FROM units WHERE id = $1`,
+    `SELECT u.id, u.join_code, u.teacher_name, u.topic, u.grade, u.mission, u.next_mission,
+            s.display_name AS picked_by
+       FROM units u LEFT JOIN students s ON s.id = u.next_mission_by
+      WHERE u.id = $1`,
     [unitId],
   );
   const u = units[0];
@@ -211,6 +219,7 @@ export async function getUnit(unitId: string): Promise<UnitDetail | null> {
         }
       : { title: u.topic, whoItHelps: "", whyItMatters: "" },
     alternatives: stored?.alternatives ?? [],
+    nextMission: u.next_mission ? { ...u.next_mission, pickedBy: u.picked_by } : null,
     skills,
     preQuiz: questions.filter((q) => q.phase === "pre").map(toQuestion),
     postQuiz: questions.filter((q) => q.phase === "post").map(toQuestion),
