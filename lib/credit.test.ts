@@ -104,3 +104,12 @@ test("levels: mastery on every skill + 10 credits makes a Mentor", () => {
   assert.ok(totalsByHelper(r.credits).get("jordan")! >= 10);
   assert.equal(r.levels.find((l) => l.studentId === "jordan")!.level, "mentor");
 });
+
+test("uneven question counts compare percentages, not raw counts", () => {
+  const input = scenario();
+  // Maya's pre-quiz had 2 questions on the skill (0 right), post had 1 (1 right): 0% → 100%.
+  input.attempts[0] = { ...input.attempts[0], correct: 0, total: 2 };
+  input.attempts[1] = { ...input.attempts[1], correct: 1, total: 1 };
+  const maya = computeCredit(input).gains.find((g) => g.studentId === "maya")!;
+  assert.equal(maya.delta, 1); // one post-quiz question's worth, not 1 − 0 on mismatched scales
+});

@@ -104,7 +104,12 @@ export function computeCredit(input: CreditInput): CreditResult {
     for (const studentId of studentIds) {
       const p = pre.get(key(studentId, skillId));
       const q = post.get(key(studentId, skillId));
-      if (p && q) rows.push({ studentId, skillId, delta: q.correct - p.correct, extra: 0 });
+      // Compare percentages, expressed in post-quiz questions. Equals (post correct − pre
+      // correct) when both quizzes have the same number of questions on the skill.
+      if (p && q) {
+        const delta = (q.correct / q.total - p.correct / p.total) * q.total;
+        rows.push({ studentId, skillId, delta, extra: 0 });
+      }
     }
     const avg = rows.length ? rows.reduce((n, r) => n + r.delta, 0) / rows.length : 0;
     classAvgDelta[skillId] = avg;
