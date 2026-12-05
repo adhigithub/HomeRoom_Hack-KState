@@ -176,3 +176,9 @@ ALTER TABLE units ADD COLUMN IF NOT EXISTS next_mission_at timestamptz;
 
 -- Mentor certificate on Solana devnet: signature of the memo written when the pick was made.
 ALTER TABLE units ADD COLUMN IF NOT EXISTS next_mission_tx text;
+
+-- AI summary of the Results page (lib/resultsSummary.ts). The key is a hash of the numbers it was
+-- written from, so it is rewritten only when the results change.
+ALTER TABLE units ADD COLUMN IF NOT EXISTS results_summary jsonb;
+ALTER TABLE units ADD COLUMN IF NOT EXISTS results_summary_key text;
+ALTER TABLE units ADD COLUMN IF NOT EXISTS results_summary_at timestamptz;
