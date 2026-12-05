@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { aiProvider } from "@/lib/ai";
 import { ARC_LENGTH_FALLBACK, matchesArcLength } from "@/lib/fallbackMission";
 import { generateMission, type MissionOutput } from "@/lib/mission";
 import { createUnit, type MissionSource } from "@/lib/units";
@@ -28,7 +29,7 @@ export async function POST(request: Request) {
   }
 
   let generated: MissionOutput;
-  let source: MissionSource = "gemini";
+  let source: MissionSource = aiProvider();
   try {
     generated = await generateMission(body.topic, body.grade);
   } catch (err) {

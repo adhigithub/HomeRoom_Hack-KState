@@ -9,7 +9,8 @@
     "lint": "eslint",
     "db:setup": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/db-setup.ts",
     "test": "tsx --test lib/*.test.ts",
-    "e2e:credit": "tsx --env-file-if-exists=.env.local scripts/e2e-credit.mts"
+    "e2e:credit": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/e2e-credit.mts",
+    "dev:https": "next dev --experimental-https"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",

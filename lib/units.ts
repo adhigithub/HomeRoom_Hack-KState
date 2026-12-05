@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import type { PoolClient } from "pg";
 import { getPool } from "./db";
 import { generateJoinCode } from "./joinCode";
-import type { MissionIdea, MissionOutput, QuizQuestion } from "./mission";
+import { isRealText, type MissionIdea, type MissionOutput, type QuizQuestion } from "./mission";
 
 // Saving and loading units (step 1). Shapes here are what the API returns.
 
@@ -22,7 +22,7 @@ export type Question = {
   choices: string[];
   answerIndex: number;
 };
-export type MissionSource = "gemini" | "fallback";
+export type MissionSource = "groq" | "gemini" | "fallback";
 
 export type UnitDetail = {
   unitId: string;
@@ -44,7 +44,7 @@ const toMission = (m: MissionIdea): Mission => ({
   title: m.mission_title,
   whoItHelps: m.who_it_helps,
   whyItMatters: m.why_it_matters,
-  whyItMattersToYou: m.why_it_matters_to_you,
+  whyItMattersToYou: isRealText(m.student_connection, 20) ? m.student_connection.trim() : undefined,
 });
 
 const JOIN_CODE_ATTEMPTS = 8;

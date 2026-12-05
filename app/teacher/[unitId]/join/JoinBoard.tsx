@@ -61,7 +61,12 @@ export function JoinBoard({
   controls?: React.ReactNode;
 }) {
   const pageOrigin = useOrigin();
-  const origin = pageOrigin ? (phoneOrigin ?? pageOrigin) : "";
+  // Keep the page's own protocol, so "npm run dev:https" puts https:// in the QR code.
+  const origin = pageOrigin
+    ? phoneOrigin
+      ? phoneOrigin.replace(/^https?:/, pageOrigin.startsWith("https:") ? "https:" : "http:")
+      : pageOrigin
+    : "";
   const { roster, offline } = useRoster(unitId);
 
   const joinUrl = `${origin}/join?code=${joinCode}`;
