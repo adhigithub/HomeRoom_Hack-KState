@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { isElevenLabsConfigured } from "@/lib/elevenlabs";
 import { getUnit } from "@/lib/units";
 import { SkillStep } from "./SkillStep";
 
@@ -38,6 +39,7 @@ async function Step({
       missionTitle={unit.mission.title}
       skill={skill}
       initialMode={mode === "explain" ? "explain" : "learn"}
+      voiceEnabled={isElevenLabsConfigured()}
     />
   );
 }

@@ -5,8 +5,10 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { ExplanationComposer, type PostResult } from "@/components/ui/ExplanationComposer";
 import { LevelBadge } from "@/components/ui/LevelBadge";
+import { ListenButtons } from "@/components/ui/ListenButtons";
 import { MathText } from "@/components/ui/MathText";
 import { StudentHeader } from "@/components/ui/StudentHeader";
+import { VoiceRecorder, type VoiceResult } from "@/components/ui/VoiceRecorder";
 import { useHydrated } from "@/lib/useHydrated";
 import { useStudentSession } from "@/lib/studentSession";
 import type { ExplanationItem } from "@/lib/useExplanations";
@@ -25,12 +27,14 @@ export function SkillStep({
   missionTitle,
   skill,
   initialMode,
+  voiceEnabled,
 }: {
   unitId: string;
   topic: string;
   missionTitle: string;
   skill: { id: string; name: string };
   initialMode: Mode;
+  voiceEnabled: boolean;
 }) {
   const hydrated = useHydrated();
   const session = useStudentSession();
@@ -74,6 +78,7 @@ export function SkillStep({
               unitId={unitId}
               skillId={skill.id}
               studentId={studentId}
+              voiceEnabled={voiceEnabled}
               onChallenge={(target) => {
                 setChallenging(target);
                 setMode("explain");
@@ -86,6 +91,7 @@ export function SkillStep({
               studentId={studentId}
               challenging={challenging}
               onCancelChallenge={() => setChallenging(null)}
+              voiceEnabled={voiceEnabled}
             />
           )}
         </div>
@@ -119,11 +125,13 @@ function LearnStep({
   unitId,
   skillId,
   studentId,
+  voiceEnabled,
   onChallenge,
 }: {
   unitId: string;
   skillId: string;
   studentId: string;
+  voiceEnabled: boolean;
   onChallenge: (target: { id: string; authorName: string }) => void;
 }) {
   const [queue, setQueue] = useState<ExplanationItem[] | null>(null);
@@ -233,6 +241,9 @@ function LearnStep({
         <p className="mt-4 whitespace-pre-line text-[17px] leading-relaxed">
           <MathText text={current.text} />
         </p>
+        <div className="mt-4 border-t border-rule pt-4">
+          <ListenButtons explanationId={current.id} enabled={voiceEnabled} />
+        </div>
       </article>
 
       <div className="mt-6 flex flex-col gap-3">
@@ -264,14 +275,16 @@ function ExplainStep({
   studentId,
   challenging,
   onCancelChallenge,
+  voiceEnabled,
 }: {
   unitId: string;
   skill: { id: string; name: string };
   studentId: string;
   challenging: { id: string; authorName: string } | null;
   onCancelChallenge: () => void;
+  voiceEnabled: boolean;
 }) {
-  const [posted, setPosted] = useState<PostResult | null>(null);
+  const [posted, setPosted] = useState<(PostResult & { cleanedText?: string }) | null>(null);
 
   async function submit(text: string, challengerOf: string | null): Promise<PostResult> {
     const res = await fetch("/api/explanations", {
@@ -294,6 +307,20 @@ function ExplainStep({
     return (
       <div>
         <p className="text-[18px] font-medium text-pass">Step done.</p>
+        {posted.cleanedText && (
+          <div className="mt-4 rounded border border-rule bg-card p-4">
+            <p className="label">What we wrote from your recording</p>
+            <p className="mt-2 text-[16px] leading-relaxed">
+              <MathText text={posted.cleanedText} />
+            </p>
+          </div>
+        )}
+        {posted.checkStatus === "possible_error" && (
+          <p className="mt-4 text-[15px] text-redpen">
+            Possible error{posted.checkReason ? `: ${posted.checkReason}` : ""}. Your teacher will check it
+            before classmates see it.
+          </p>
+        )}
         <p className="mt-2 text-[15px] text-ink-soft">
           {posted.status === "pending"
             ? "Your teacher will review it, then classmates who missed this skill will see it."
@@ -314,6 +341,17 @@ function ExplainStep({
           ? `Write a clearer explanation than ${challenging.authorName}'s. The post-quiz decides which one helped more.`
           : "Explain it for a classmate who missed it. What's the key idea? Where do people slip?"}
       </p>
+      {voiceEnabled && (
+        <div className="mt-4">
+          <VoiceRecorder
+            skillId={skill.id}
+            studentId={studentId}
+            challengerOf={challenging?.id ?? null}
+            onPosted={(r: VoiceResult) => setPosted(r)}
+          />
+          <p className="mt-4 text-center text-[13px] uppercase tracking-[0.08em] text-ink-soft">or type it</p>
+        </div>
+      )}
       <div className="mt-4">
         <ExplanationComposer
           skillName={skill.name}

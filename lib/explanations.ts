@@ -25,18 +25,20 @@ export type Explanation = {
   createdAt: string;
 };
 
-export type SkillRef = { skillId: string; unitId: string };
+export type SkillRef = { skillId: string; unitId: string; name: string; topic: string };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const isUuid = (s: string) => UUID.test(s);
 
 export async function getSkill(skillId: string): Promise<SkillRef | null> {
   if (!isUuid(skillId)) return null;
-  const [row] = await query<{ id: string; unit_id: string }>(
-    "SELECT id, unit_id FROM skills WHERE id = $1",
+  const [row] = await query<{ id: string; unit_id: string; name: string; topic: string }>(
+    `SELECT k.id, k.unit_id, k.name, u.topic
+       FROM skills k JOIN units u ON u.id = k.unit_id
+      WHERE k.id = $1`,
     [skillId],
   );
-  return row ? { skillId: row.id, unitId: row.unit_id } : null;
+  return row ? { skillId: row.id, unitId: row.unit_id, name: row.name, topic: row.topic } : null;
 }
 
 export async function getUnitSkills(
@@ -192,4 +194,19 @@ export async function setExplanationStatus(
     [id, status, reason],
   );
   return rows.length > 0;
+}
+
+/**
+ * Who sees a new explanation right away (§5.3, §5.5):
+ * the teacher's go live; a possible error always waits for the teacher (Gemini suggests,
+ * the teacher decides); otherwise Learners wait and Explainers/Mentors go live.
+ */
+export function initialStatus(opts: {
+  isTeacher: boolean;
+  level: Level | null;
+  checkStatus: "ok" | "possible_error";
+}): "live" | "pending" {
+  if (opts.isTeacher) return "live";
+  if (opts.checkStatus === "possible_error") return "pending";
+  return opts.level && opts.level !== "learner" ? "live" : "pending";
 }

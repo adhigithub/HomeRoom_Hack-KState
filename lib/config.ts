@@ -26,6 +26,26 @@ export const GEMINI_MODEL = process.env.GEMINI_MODEL ?? "gemini-3.5-flash";
 // Give up on a single Gemini call after this long (then retry once / fall back).
 export const GEMINI_TIMEOUT_MS = 30_000;
 
+// ElevenLabs (voice in + Listen). Checked against the docs on 2026-12-05.
+export const ELEVENLABS_API = "https://api.elevenlabs.io/v1";
+export const ELEVENLABS_STT_MODEL = "scribe_v3";
+// Fast, cheap, and speaks Spanish (and ~30 other languages).
+export const ELEVENLABS_TTS_MODEL = "eleven_flash_v2_5";
+// Stock voice "George" (the docs' example voice). Override with ELEVENLABS_VOICE_ID.
+export const ELEVENLABS_DEFAULT_VOICE_ID = "JBFqnCBsd6RMkjVDRZzb";
+export const ELEVENLABS_TTS_FORMAT = "mp3_44100_128";
+
+// Voice explanations: hold to talk, up to 60 s. Audio is never stored.
+export const VOICE_MAX_SECONDS = 60;
+export const VOICE_MAX_BYTES = 4 * 1024 * 1024;
+
+// "Listen" languages. Non-English text is translated by Gemini first.
+export const LISTEN_LANGUAGES = [
+  { code: "en", label: "Listen" },
+  { code: "es", label: "Listen in Spanish" },
+] as const;
+export type ListenLanguage = (typeof LISTEN_LANGUAGES)[number]["code"];
+
 // Public URL used in QR codes.
 export const PUBLIC_APP_URL =
   process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";

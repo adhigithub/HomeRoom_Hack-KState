@@ -6,9 +6,11 @@ import {
   getLevel,
   getSkill,
   getStudentUnit,
+  initialStatus,
   isUuid,
   listExplanations,
 } from "@/lib/explanations";
+import { checkExplanation } from "@/lib/explanationAI";
 
 const bad = (error: string, status = 400) => Response.json({ error }, { status });
 
@@ -84,14 +86,16 @@ export async function POST(request: Request) {
     }
   }
 
-  // Earned decision rights (§5.3): Learners' explanations wait for the teacher;
-  // Explainers' and Mentors' go live right away. The teacher's always go live.
-  const level = studentId ? await getLevel(studentId, skill.skillId) : null;
-  const status = isTeacher || level !== "learner" ? "live" : "pending";
+  // Gemini error check (§9). Students only; if Gemini is down the post goes through unchecked.
+  const check = isTeacher
+    ? { status: "ok" as const, reason: null }
+    : await checkExplanation({ topic: skill.topic, skill: skill.name, text: b.text });
+  const checkStatus = check.status;
+  const checkReason = check.reason;
 
-  // Gemini error check plugs in here (plan step 5). Until then everything passes.
-  const checkStatus = "ok" as const;
-  const checkReason = null;
+  // Earned decision rights (§5.3) + teacher review of possible errors (§5.5).
+  const level = studentId ? await getLevel(studentId, skill.skillId) : null;
+  const status = initialStatus({ isTeacher, level, checkStatus });
 
   const id = await createExplanation({
     skillId: skill.skillId,
