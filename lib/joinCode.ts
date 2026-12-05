@@ -1,11 +1,10 @@
-import { randomInt } from "node:crypto";
 import { JOIN_CODE_ALPHABET, JOIN_CODE_LENGTH } from "./config";
 
+// Works on the server and in the browser (Web Crypto).
 export function generateJoinCode(): string {
+  const values = crypto.getRandomValues(new Uint32Array(JOIN_CODE_LENGTH));
   let code = "";
-  for (let i = 0; i < JOIN_CODE_LENGTH; i++) {
-    code += JOIN_CODE_ALPHABET[randomInt(JOIN_CODE_ALPHABET.length)];
-  }
+  for (const v of values) code += JOIN_CODE_ALPHABET[v % JOIN_CODE_ALPHABET.length];
   return code;
 }
 

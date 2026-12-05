@@ -45,3 +45,15 @@ body {
   letter-spacing: 0.08em;
   color: var(--color-ink-soft);
 }
+
+/* State-change motion only (§15.7): a new roster name fades in. */
+@keyframes appear {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+.appear {
+  animation: appear 180ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .appear { animation: none; }
+}
