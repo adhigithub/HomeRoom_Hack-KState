@@ -1,7 +1,9 @@
 import "server-only";
 import { getPool } from "./db";
+import type { PoolClient } from "pg";
 import {
   computeCredit,
+  type CreditInput,
   type AttemptRow,
   type CreditResult,
   type ExplanationRow,
@@ -40,43 +42,7 @@ export async function recomputeUnitCredit(
     }
     const pbmOn = units[0].pbm_on;
 
-    const [students, skills, attempts, explanations, views] = await Promise.all([
-      client.query<{ id: string }>("SELECT id FROM students WHERE unit_id = $1", [unitId]),
-      client.query<{ id: string }>("SELECT id FROM skills WHERE unit_id = $1 ORDER BY position", [unitId]),
-      client.query<AttemptRow>(
-        `SELECT a.student_id AS "studentId", a.skill_id AS "skillId", a.phase,
-                a.correct, a.total, a.taken_at AS "takenAt"
-           FROM quiz_attempts a JOIN skills k ON k.id = a.skill_id
-          WHERE k.unit_id = $1`,
-        [unitId],
-      ),
-      client.query<ExplanationRow>(
-        `SELECT e.id, e.skill_id AS "skillId", e.author_student_id AS "authorStudentId",
-                e.author_is_teacher AS "authorIsTeacher", e.status, e.upvotes,
-                e.created_at AS "createdAt"
-           FROM explanations e JOIN skills k ON k.id = e.skill_id
-          WHERE k.unit_id = $1`,
-        [unitId],
-      ),
-      client.query<ViewRow>(
-        `SELECT v.explanation_id AS "explanationId", v.student_id AS "studentId",
-                v.opened_at AS "openedAt"
-           FROM views v
-           JOIN explanations e ON e.id = v.explanation_id
-           JOIN skills k ON k.id = e.skill_id
-          WHERE k.unit_id = $1`,
-        [unitId],
-      ),
-    ]);
-
-    const result = computeCredit({
-      studentIds: students.rows.map((r) => r.id),
-      skillIds: skills.rows.map((r) => r.id),
-      attempts: attempts.rows,
-      explanations: explanations.rows,
-      views: views.rows,
-      pbm: pbmOn,
-    });
+    const result = computeCredit(await loadCreditInput(client, unitId, pbmOn));
 
     await client.query("DELETE FROM credits WHERE unit_id = $1", [unitId]);
     if (result.credits.length) {
@@ -131,6 +97,49 @@ export async function recomputeUnitCredit(
   } finally {
     client.release();
   }
+}
+
+type Queryable = Pick<PoolClient, "query">;
+
+/** The rows the engine reads for one unit (also used by the teacher's "How credit works" panel). */
+export async function loadCreditInput(db: Queryable, unitId: string, pbm: boolean): Promise<CreditInput> {
+  const [students, skills, attempts, explanations, views] = await Promise.all([
+    db.query<{ id: string }>("SELECT id FROM students WHERE unit_id = $1", [unitId]),
+    db.query<{ id: string }>("SELECT id FROM skills WHERE unit_id = $1 ORDER BY position", [unitId]),
+    db.query<AttemptRow>(
+      `SELECT a.student_id AS "studentId", a.skill_id AS "skillId", a.phase,
+              a.correct, a.total, a.taken_at AS "takenAt"
+         FROM quiz_attempts a JOIN skills k ON k.id = a.skill_id
+        WHERE k.unit_id = $1`,
+      [unitId],
+    ),
+    db.query<ExplanationRow>(
+      `SELECT e.id, e.skill_id AS "skillId", e.author_student_id AS "authorStudentId",
+              e.author_is_teacher AS "authorIsTeacher", e.status, e.upvotes,
+              e.created_at AS "createdAt"
+         FROM explanations e JOIN skills k ON k.id = e.skill_id
+        WHERE k.unit_id = $1`,
+      [unitId],
+    ),
+    db.query<ViewRow>(
+      `SELECT v.explanation_id AS "explanationId", v.student_id AS "studentId",
+              v.opened_at AS "openedAt"
+         FROM views v
+         JOIN explanations e ON e.id = v.explanation_id
+         JOIN skills k ON k.id = e.skill_id
+        WHERE k.unit_id = $1`,
+      [unitId],
+    ),
+  ]);
+
+  return {
+    studentIds: students.rows.map((r) => r.id),
+    skillIds: skills.rows.map((r) => r.id),
+    attempts: attempts.rows,
+    explanations: explanations.rows,
+    views: views.rows,
+    pbm,
+  };
 }
 
 /** Recompute without failing the caller (used after quiz submits and teacher flags). */
