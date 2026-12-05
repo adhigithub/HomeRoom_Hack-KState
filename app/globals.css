@@ -133,3 +133,31 @@ dialog.join-dialog[open]::backdrop { animation: backdrop-in 300ms ease-out both;
   dialog.join-dialog[open], dialog.join-dialog[open]::backdrop { animation: none; }
   .mentor-glow { animation: none; box-shadow: 0 0 0 2px #E8A317, 0 0 0 5px rgb(232 163 23 / 0.25); }
 }
+
+/* Page entrance: every new page's <main> fades in and its sections cascade up, top to bottom.
+   It plays when a page (or its loaded content) appears, not on live refreshes, because React
+   keeps the same <main>. :where() keeps this at zero specificity, so any element with its own
+   animation class (.rise, .chalk-write, .pop-in…) keeps that animation instead. */
+@keyframes page-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes section-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@layer base {
+  :where(main) { animation: page-in 260ms ease-out both; }
+  :where(main) > :where(*) { animation: section-in 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  :where(main) > :where(:nth-child(2)) { animation-delay: 60ms; }
+  :where(main) > :where(:nth-child(3)) { animation-delay: 120ms; }
+  :where(main) > :where(:nth-child(4)) { animation-delay: 180ms; }
+  :where(main) > :where(:nth-child(5)) { animation-delay: 240ms; }
+  :where(main) > :where(:nth-child(6)) { animation-delay: 300ms; }
+  :where(main) > :where(:nth-child(7)) { animation-delay: 360ms; }
+  :where(main) > :where(:nth-child(n + 8)) { animation-delay: 420ms; }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where(main), :where(main) > :where(*) { animation: none; }
+  }
+}
