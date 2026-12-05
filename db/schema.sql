@@ -116,3 +116,18 @@ CREATE TABLE IF NOT EXISTS levels (
   level       text NOT NULL DEFAULT 'learner' CHECK (level IN ('learner', 'explainer', 'mentor')),
   PRIMARY KEY (student_id, skill_id)
 );
+
+-- "Got it" / "Still confused" taps on an explanation (step 4, simplified board).
+-- Marks a Learn step done and tells the teacher which explanations aren't landing.
+CREATE TABLE IF NOT EXISTS explanation_feedback (
+  id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  explanation_id  uuid NOT NULL REFERENCES explanations(id) ON DELETE CASCADE,
+  student_id      uuid NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  helped          boolean NOT NULL,
+  created_at      timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS explanation_feedback_student_idx
+  ON explanation_feedback (student_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS explanation_feedback_explanation_idx
+  ON explanation_feedback (explanation_id);

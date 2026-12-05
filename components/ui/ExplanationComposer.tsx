@@ -14,8 +14,10 @@ export const ExplanationComposer = forwardRef<
     onCancelChallenge: () => void;
     submit: (text: string, challengerOf: string | null) => Promise<PostResult>;
     placeholder?: string;
+    /** Hide the heading when the page already shows the skill name. */
+    compact?: boolean;
   }
->(function ExplanationComposer({ skillName, challenging, onCancelChallenge, submit, placeholder }, ref) {
+>(function ExplanationComposer({ skillName, challenging, onCancelChallenge, submit, placeholder, compact }, ref) {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -44,10 +46,14 @@ export const ExplanationComposer = forwardRef<
 
   return (
     <form onSubmit={onSubmit} className="rounded border border-rule bg-card p-4">
-      <p className="label">{challenging ? "Explain it better" : "Explain this skill"}</p>
-      <h2 className="mt-1 font-display text-[22px] font-semibold leading-tight">{skillName}</h2>
+      {!compact && (
+        <>
+          <p className="label">{challenging ? "Explain it better" : "Explain this skill"}</p>
+          <h2 className="mt-1 font-display text-[22px] font-semibold leading-tight">{skillName}</h2>
+        </>
+      )}
 
-      {challenging && (
+      {challenging && !compact && (
         <p className="mt-2 flex flex-wrap items-baseline gap-x-3 text-[14px] text-ink-soft">
           Challenging {challenging.authorName}&apos;s explanation. The post-quiz decides which helped more.
           <button type="button" onClick={onCancelChallenge} className="underline underline-offset-4">
@@ -56,7 +62,16 @@ export const ExplanationComposer = forwardRef<
         </p>
       )}
 
-      <label className="mt-3 block">
+      {challenging && compact && (
+        <p className="text-[14px] text-ink-soft">
+          Challenging {challenging.authorName}.{" "}
+          <button type="button" onClick={onCancelChallenge} className="underline underline-offset-4">
+            Cancel
+          </button>
+        </p>
+      )}
+
+      <label className={`${compact && !challenging ? "" : "mt-3"} block`}>
         <span className="sr-only">Your explanation</span>
         <textarea
           ref={ref}
