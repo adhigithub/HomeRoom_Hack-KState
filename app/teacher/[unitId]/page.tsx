@@ -1,0 +1,140 @@
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { ButtonLink } from "@/components/ui/Button";
+import { MathText } from "@/components/ui/MathText";
+import { MissionCard } from "@/components/ui/MissionCard";
+import { TeacherHeader } from "@/components/ui/TeacherHeader";
+import { getUnit, type Question, type Skill } from "@/lib/units";
+
+// Teacher's unit page: mission, skills, quiz preview, link to the join screen.
+
+export default function UnitPage({ params }: PageProps<"/teacher/[unitId]">) {
+  return (
+    <Suspense fallback={<UnitFallback />}>
+      <UnitOverview params={params} />
+    </Suspense>
+  );
+}
+
+function UnitFallback() {
+  return (
+    <>
+      <TeacherHeader />
+      <main className="mx-auto w-full max-w-[1120px] px-6 py-12 text-ink-soft">Opening unit…</main>
+    </>
+  );
+}
+
+async function UnitOverview({ params }: { params: Promise<{ unitId: string }> }) {
+  const { unitId } = await params;
+  const unit = await getUnit(unitId);
+  if (!unit) notFound();
+
+  const skillName = new Map(unit.skills.map((s) => [s.id, s.name]));
+
+  return (
+    <>
+      <TeacherHeader unitName={unit.topic} joinCode={unit.joinCode} />
+      <main className="mx-auto w-full max-w-[1120px] px-6 py-10">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="label">
+              {unit.grade} · {unit.teacherName}
+            </p>
+            <h1 className="mt-1 font-display text-[36px] font-semibold leading-tight">{unit.topic}</h1>
+          </div>
+          <ButtonLink href={`/teacher/${unit.unitId}/join`}>Show join screen</ButtonLink>
+        </div>
+
+        <div className="mt-8">
+          <MissionCard mission={unit.mission} />
+        </div>
+
+        <section className="mt-10">
+          <h2 className="label">Skills in this unit</h2>
+          <SkillList skills={unit.skills} />
+        </section>
+
+        <section className="mt-10 grid gap-8 lg:grid-cols-2">
+          <QuizPreview title="Pre-quiz" questions={unit.preQuiz} skillName={skillName} />
+          <QuizPreview title="Post-quiz" questions={unit.postQuiz} skillName={skillName} />
+        </section>
+
+        {unit.alternatives.length > 0 && (
+          <section className="mt-12">
+            <h2 className="label">Next missions a Mentor can pick</h2>
+            <p className="mt-1 max-w-[68ch] text-[15px] text-ink-soft">
+              At the end of the unit, a student who reaches Mentor chooses one of these for the next unit.
+            </p>
+            <div className="mt-4 grid gap-4 md:grid-cols-3">
+              {unit.alternatives.map((alt) => (
+                <MissionCard key={alt.title} mission={alt} eyebrow="Option" compact />
+              ))}
+            </div>
+          </section>
+        )}
+      </main>
+    </>
+  );
+}
+
+function SkillList({ skills }: { skills: Skill[] }) {
+  return (
+    <ol className="mt-3 divide-y divide-rule rounded-[6px] border border-rule bg-card">
+      {skills.map((s, i) => (
+        <li key={s.id} className="flex items-baseline gap-4 px-4 py-3">
+          <span className="w-5 font-mono text-[13px] text-ink-soft">{i + 1}</span>
+          <span className="text-[16px]">{s.name}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+const LETTERS = ["A", "B", "C", "D"];
+
+function QuizPreview({
+  title,
+  questions,
+  skillName,
+}: {
+  title: string;
+  questions: Question[];
+  skillName: Map<string, string>;
+}) {
+  return (
+    <div>
+      <h2 className="label">
+        {title} · {questions.length} questions
+      </h2>
+      <ol className="mt-3 flex flex-col gap-3">
+        {questions.map((q, i) => (
+          <li key={q.id} className="rounded-[6px] border border-rule bg-card p-4">
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="font-mono text-[13px] text-ink-soft">Q{i + 1}</span>
+              <span className="text-right text-[12px] text-ink-soft">{skillName.get(q.skillId)}</span>
+            </div>
+            <p className="mt-2 max-w-[68ch] text-[15px] leading-relaxed">
+              <MathText text={q.prompt} />
+            </p>
+            <ul className="mt-3 flex flex-col gap-1.5">
+              {q.choices.map((c, ci) => {
+                const correct = ci === q.answerIndex;
+                return (
+                  <li
+                    key={ci}
+                    className={`flex items-baseline gap-3 text-[15px] ${correct ? "text-pass" : "text-ink"}`}
+                  >
+                    <span className="w-4 font-mono text-[13px]">{LETTERS[ci]}</span>
+                    <MathText text={c} />
+                    {correct && <span className="ml-auto text-[12px] font-medium">Answer</span>}
+                  </li>
+                );
+              })}
+            </ul>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}

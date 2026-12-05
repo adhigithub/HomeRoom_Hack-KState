@@ -1,0 +1,57 @@
+import { z } from "zod";
+import { ARC_LENGTH_FALLBACK, matchesArcLength } from "@/lib/fallbackMission";
+import { generateMission, type MissionOutput } from "@/lib/mission";
+import { createUnit, type MissionSource } from "@/lib/units";
+
+// POST /api/units — step 1: teacher creates a unit (HomeRoom.md §8).
+// Body: { topic, grade, teacherName? }. teacherName is optional (defaults to "Teacher").
+
+const BodySchema = z.object({
+  topic: z.string().trim().min(2, "Enter a topic.").max(120),
+  grade: z.string().trim().min(1, "Enter a grade.").max(40),
+  teacherName: z.string().trim().max(60).optional(),
+});
+
+export async function POST(request: Request) {
+  let body: z.infer<typeof BodySchema>;
+  try {
+    const parsed = BodySchema.safeParse(await request.json());
+    if (!parsed.success) {
+      return Response.json(
+        { error: parsed.error.issues[0]?.message ?? "Invalid request." },
+        { status: 400 },
+      );
+    }
+    body = parsed.data;
+  } catch {
+    return Response.json({ error: "Send JSON: { topic, grade }." }, { status: 400 });
+  }
+
+  let generated: MissionOutput;
+  let source: MissionSource = "gemini";
+  try {
+    generated = await generateMission(body.topic, body.grade);
+  } catch (err) {
+    console.error("[units] mission generation failed:", err);
+    if (!matchesArcLength(body.topic)) {
+      return Response.json(
+        { error: "Couldn't write a mission for that topic. Try again." },
+        { status: 502 },
+      );
+    }
+    generated = ARC_LENGTH_FALLBACK;
+    source = "fallback";
+  }
+
+  try {
+    const unit = await createUnit(
+      { teacherName: body.teacherName || "Teacher", topic: body.topic, grade: body.grade },
+      generated,
+      source,
+    );
+    return Response.json(unit, { status: 201 });
+  } catch (err) {
+    console.error("[units] save failed:", err);
+    return Response.json({ error: "Couldn't save the unit. Try again." }, { status: 500 });
+  }
+}
