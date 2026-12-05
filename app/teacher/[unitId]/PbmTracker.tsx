@@ -78,8 +78,8 @@ export function PbmTracker({ unitId }: { unitId: string }) {
           koch: "Reward value created, not activities.",
           value: s.motivation.pbmOn ? `+${s.motivation.lift.toFixed(1)}` : `${s.motivation.lift}`,
           detail: s.motivation.pbmOn
-            ? `lift credited: questions classmates gained above the class average, after reading · ${s.motivation.earners} students earned it · ${s.motivation.gotItTaps} "Got it" taps (activity, not counted)`
-            : `upvotes (PBM is off: credit for popularity, like classrooms today) · ${s.motivation.earners} students credited`,
+            ? `credit earned: classmates improved more than the class after reading their explanations · ${s.motivation.earners} students earned it · ${s.motivation.gotItTaps} "Got it" taps (activity, not counted)`
+            : `likes (PBM is off: credit for popularity, like classrooms today) · ${s.motivation.earners} students credited`,
           fill: pct(s.motivation.earners, n),
         },
       ]

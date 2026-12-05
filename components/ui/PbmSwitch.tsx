@@ -7,7 +7,7 @@ import { useState } from "react";
 // rules and saves the setting. Same class, same data, different philosophy.
 
 const RULES = {
-  on: "Explanations ranked by how much their readers improved. Credit only for measured lift. Levels are earned.",
+  on: "Explanations ranked by how much their readers improved. Credit only when a reader improves more than the class. Levels are earned.",
   off: "The teacher's explanation is pinned first. Credit comes from likes. Everyone keeps the same role.",
 };
 

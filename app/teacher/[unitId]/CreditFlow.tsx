@@ -4,13 +4,13 @@ import { useCallback, useEffect, useState } from "react";
 import { POLL_INTERVAL_MS } from "@/lib/config";
 import type { CreditStory, CreditStoryResult } from "@/lib/creditStory";
 
-// "How credit works": the credit engine (lib/credit.ts) in plain sentences, using real
-// examples from this class. One rule, a few examples, and who has earned credit so far.
+// "How credit works": the credit engine (lib/credit.ts) as a picture. For each example,
+// two bars: how much the reader improved, and how much the class improved on average.
+// The extra part (yellow) is the credit their helper earns. No jargon.
 
 const MAX_STORIES = 3;
 
 const num = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
-const questions = (n: number) => `${num(n)} more question${n === 1 ? "" : "s"} right`;
 
 export function CreditFlow({ unitId }: { unitId: string }) {
   const [data, setData] = useState<CreditStoryResult | null>(null);
@@ -37,8 +37,12 @@ export function CreditFlow({ unitId }: { unitId: string }) {
       <header className="border-b border-rule px-5 py-4">
         <h2 className="font-display text-[22px] font-semibold">How credit works</h2>
         <p className="mt-1 max-w-[70ch] text-[16px]">
-          A student earns credit when a classmate reads their explanation and then does{" "}
-          <strong className="font-medium">better on the post-quiz than the class average</strong>. Likes don&apos;t count.
+          When a classmate reads your explanation and then improves <strong className="font-medium">more than the
+          class did</strong>, that extra improvement becomes your credit.
+        </p>
+        <p className="mt-2 flex items-center gap-2 text-[14px] text-ink-soft">
+          <span className="inline-block h-3 w-5 rounded-sm bg-pencil" aria-hidden />
+          Yellow = the extra. That&apos;s the credit.
         </p>
       </header>
 
@@ -48,40 +52,40 @@ export function CreditFlow({ unitId }: { unitId: string }) {
         </p>
       )}
 
-      <div className="px-5 py-5">
+      <div className="px-5 py-2">
         {!data ? (
-          <p className="text-[15px] text-ink-soft">Loading…</p>
+          <p className="py-3 text-[15px] text-ink-soft">Loading…</p>
         ) : shown.length === 0 ? (
-          <p className="text-[15px] text-ink-soft">
+          <p className="py-3 text-[15px] text-ink-soft">
             Examples show up here after a student reads a classmate&apos;s explanation and takes the post-quiz.
             To see it now, use &ldquo;Add demo classmates&rdquo; above.
           </p>
         ) : (
-          <ul className="flex flex-col divide-y divide-rule">
+          <ul className="divide-y divide-rule">
             {shown.map((s, i) => (
               <StoryRow key={`${s.learner}-${s.skill}-${i}`} story={s} />
             ))}
           </ul>
         )}
-
-        {data && data.leaders.length > 0 && (
-          <p className="mt-4 flex flex-wrap items-center gap-2 border-t border-rule pt-4 text-[14px]">
-            <span className="text-ink-soft">Credit so far:</span>
-            {data.leaders.map((l) => (
-              <span key={l.name} className="inline-flex items-center gap-1.5">
-                {l.name} <CreditChip value={l.lift} />
-              </span>
-            ))}
-          </p>
-        )}
       </div>
+
+      {data && data.leaders.length > 0 && (
+        <p className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-rule px-5 py-4 text-[15px]">
+          <span className="text-ink-soft">Credit so far:</span>
+          {data.leaders.map((l) => (
+            <span key={l.name} className="inline-flex items-center gap-1.5">
+              {l.name} <CreditChip value={l.lift} />
+            </span>
+          ))}
+        </p>
+      )}
     </section>
   );
 }
 
 function CreditChip({ value }: { value: number }) {
   return (
-    <span className="rounded-sm border border-pencil/60 bg-pencil/15 px-1.5 py-0.5 font-mono text-[13px] text-[#7a5600]">
+    <span className="rounded-sm border border-pencil/60 bg-pencil/20 px-1.5 py-0.5 font-mono text-[14px] text-[#7a5600]">
       +{num(value)}
     </span>
   );
@@ -92,27 +96,48 @@ function StoryRow({ story: s }: { story: CreditStory }) {
   const students = s.helpers.filter((h) => !h.isTeacher);
   const source = s.helpers.map((h) => (h.isTeacher ? "the teacher's" : `${h.name}'s`)).join(" and ");
 
-  let sentence: string;
-  if (s.delta <= 0) sentence = `${s.learner} read ${source} explanation but didn't improve.`;
-  else if (!credited) sentence = `${s.learner} read ${source} explanation and improved, but only as much as the class did.`;
-  else
-    sentence = `${s.learner} read ${source} explanation, then got ${questions(s.delta)}. That beat the class average by ${num(s.extra)}.`;
+  // Both bars share one scale: the number of post-quiz questions on the skill.
+  const scale = Math.max(s.post.total, s.delta, s.classAvg, 1);
+  const w = (n: number) => `${(Math.max(0, n) / scale) * 100}%`;
+  const base = Math.min(Math.max(s.delta, 0), s.classAvg); // the part that only matches the class
+  const extra = Math.max(0, s.delta - s.classAvg);
+  const improved = s.delta > 0 ? `+${num(s.delta)} question${s.delta === 1 ? "" : "s"}` : "no change";
 
   return (
-    <li className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+    <li className="grid gap-3 py-4 md:grid-cols-[1fr_minmax(240px,1.2fr)_auto] md:items-center md:gap-6">
       <div>
-        <p className="text-[16px] leading-snug">{sentence}</p>
+        <p className="text-[16px]">
+          <span className="font-medium">{s.learner}</span> read {source} explanation
+        </p>
         <p className="mt-0.5 text-[13px] text-ink-soft">{s.skill}</p>
       </div>
-      <div className="shrink-0 text-[15px] sm:text-right">
+
+      <div className="grid grid-cols-[96px_1fr_auto] items-center gap-x-3 gap-y-1.5 text-[13px]">
+        <span>{s.learner} improved</span>
+        <div className="flex h-3 overflow-hidden rounded-sm bg-rule/60" aria-hidden>
+          <div className="h-full bg-ink-soft/70" style={{ width: w(base) }} />
+          <div className="h-full bg-pencil" style={{ width: w(extra) }} />
+        </div>
+        <span className="font-mono">{improved}</span>
+
+        <span className="text-ink-soft">Class average</span>
+        <div className="flex h-3 overflow-hidden rounded-sm bg-rule/60" aria-hidden>
+          <div className="h-full bg-ink-soft/70" style={{ width: w(s.classAvg) }} />
+        </div>
+        <span className="font-mono text-ink-soft">+{num(s.classAvg)}</span>
+      </div>
+
+      <div className="text-[15px] md:min-w-[150px] md:text-right">
         {credited && students.length > 0 ? (
           students.map((h) => (
-            <p key={h.name} className="flex items-center gap-2 sm:justify-end">
+            <p key={h.name} className="flex items-center gap-2 md:justify-end">
               {h.name} earns <CreditChip value={h.amount} />
             </p>
           ))
+        ) : credited ? (
+          <p className="text-ink-soft">Teachers don&apos;t earn credit</p>
         ) : (
-          <p className="text-ink-soft">{credited ? "Teachers don't earn credit" : "No credit"}</p>
+          <p className="text-ink-soft">No extra, no credit</p>
         )}
       </div>
     </li>

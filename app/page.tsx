@@ -19,7 +19,7 @@ export default function Home() {
       <section className="mt-6 rounded bg-board p-6 text-chalk">
         <p className="font-display text-[28px] font-semibold">Chalkboard</p>
         <span className="mt-3 inline-block rounded-sm border border-pencil bg-pencil/15 px-2 py-1 font-mono text-[15px]">
-          +2.0 lift
+          +2.0 credit
         </span>
       </section>
     </main>
