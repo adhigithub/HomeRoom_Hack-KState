@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HomeRoom: how it works</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+  /* HomeRoom flowchart, hand-drawn style. 1680x945, rendered to flowchart.png. */
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1680px; height: 945px; background: #fdfdfb; position: relative; overflow: hidden;
+         font-family: "Patrick Hand", "Comic Sans MS", cursive; color: #222; }
+  .title { position: absolute; font-family: "Kalam", cursive; font-weight: 700; font-size: 60px; line-height: 1; text-align: center; }
+  .group { position: absolute; border: 3.5px solid; border-radius: 26px; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+  .card { position: relative; flex: 1; background: #fff; border: 3px solid; border-radius: 20px; padding: 14px 22px 12px; }
+  .rough { filter: url(#rough); }
+  .card h3 { font-family: "Kalam", cursive; font-weight: 700; font-size: 31px; line-height: 1.15; }
+  .card p { font-size: 24px; line-height: 1.25; margin-top: 6px; padding-left: 40px; }
+  .card.dashed { border-style: dashed; background: transparent; flex: 0 0 auto; }
+  .card.dashed h3 { font-size: 27px; }
+  .card.dashed p { font-size: 20.5px; padding-left: 0; }
+  .blue   { --c: #2a6ae0; --f: #bcd8fb; --t: #1d5ed6; }
+  .purple { --c: #7a3ee4; --f: #e5d8fb; --t: #6a2ed8; }
+  .teal   { --c: #23a596; --f: #c8eee8; --t: #12897b; }
+  .orange { --c: #f07b24; --f: #fde2cd; --t: #ee6a10; }
+  .pink   { --c: #c2369b; --f: #f8d5ec; --t: #ad2280; }
+  .group { border-color: var(--c); background: var(--f); }
+  .card { border-color: var(--c); }
+  .card h3, .title { color: var(--t); }
+  .user { position: absolute; left: 30px; top: 104px; width: 158px; height: 172px; border: 3px solid #222; border-radius: 20px;
+          background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 12px; font-size: 30px; }
+  svg.overlay { position: absolute; inset: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <!-- Slight wobble so lines look hand-drawn; text stays crisp. -->
+    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="3" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3.5"/>
+    </filter>
+  </defs>
+</svg>
+
+<!-- User -->
+<div class="user rough"></div>
+<div class="user" style="border-color:transparent;background:transparent">Teacher</div>
+
+<!-- 1-2 Groq -->
+<div class="title blue" style="left:272px;width:420px;top:30px">Groq API</div>
+<div class="group blue rough" style="left:272px;top:104px;width:422px;height:304px"></div>
+<div class="group blue" style="left:272px;top:104px;width:422px;height:304px;background:none;border-color:transparent">
+  <div class="card"><h3>1. Type a topic</h3><p>Teacher enters a topic and grade</p></div>
+  <div class="card"><h3>2. Build the unit</h3><p>Writes the mission, 3 skills, pre &amp; post quiz</p></div>
+</div>
+
+<!-- 3 HomeRoom -->
+<div class="title purple" style="left:765px;width:358px;top:72px">HomeRoom</div>
+<div class="group purple rough" style="left:765px;top:147px;width:358px;height:195px"></div>
+<div class="group purple" style="left:765px;top:147px;width:358px;height:195px;background:none;border-color:transparent">
+  <div class="card"><h3>3. Join &amp; pre-quiz</h3><p style="padding-left:40px">Students scan the QR. The quiz sorts each skill: Explain or Learn</p></div>
+</div>
+
+<!-- 4-5 ElevenLabs -->
+<div class="title teal" style="left:1193px;width:447px;top:36px">ElevenLabs</div>
+<div class="group teal rough" style="left:1193px;top:110px;width:447px;height:298px"></div>
+<div class="group teal" style="left:1193px;top:110px;width:447px;height:298px;background:none;border-color:transparent">
+  <div class="card"><h3>4. Explain by voice</h3><p>Speech to text, then AI checks the facts</p></div>
+  <div class="card"><h3>5. Learn by listening</h3><p>Classmates' explanations read aloud, in English or Spanish</p></div>
+</div>
+
+<!-- 6 Tiger Data -->
+<div class="title orange" style="left:1150px;width:494px;top:466px">Tiger Data</div>
+<div class="group orange rough" style="left:1150px;top:532px;width:494px;height:358px"></div>
+<div class="group orange" style="left:1150px;top:532px;width:494px;height:358px;background:none;border-color:transparent">
+  <div class="card"><h3>6. Score the help</h3><p>After the post-quiz: a reader beat the class average? Their helper earns credit</p></div>
+  <div class="card dashed"><h3>+ Study coach</h3><p>A Groq + ElevenLabs voice coach gives a hint, never the answer, and points to the classmate who explains it best. Every quiz, view and explanation is stored in Tiger Data.</p></div>
+</div>
+
+<!-- 7 Solana -->
+<div class="title pink" style="left:635px;width:422px;top:500px">Solana</div>
+<div class="group pink rough" style="left:635px;top:574px;width:422px;height:200px"></div>
+<div class="group pink" style="left:635px;top:574px;width:422px;height:200px;background:none;border-color:transparent">
+  <div class="card"><h3>7. Mentor certificate</h3><p>Top helper picks the next mission. Proof saved on-chain</p></div>
+</div>
+
+<!-- 8 Groq -->
+<div class="title blue" style="left:92px;width:442px;top:503px">Groq API</div>
+<div class="group blue rough" style="left:92px;top:578px;width:442px;height:196px"></div>
+<div class="group blue" style="left:92px;top:578px;width:442px;height:196px;background:none;border-color:transparent">
+  <div class="card"><h3>8. Results</h3><p>Teacher sees who grew, the PBM lens and an AI summary</p></div>
+</div>
+
+<!-- Stick figure + arrows -->
+<svg class="overlay rough" viewBox="0 0 1680 945" fill="none" stroke="#222" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <!-- teacher -->
+  <circle cx="109" cy="128" r="15"/>
+  <path d="M109 143 V187 M84 158 H134 M109 187 L92 214 M109 187 L126 214"/>
+  <!-- user -> Groq -->
+  <path d="M198 192 H257 M245 182 L258 192 L245 202"/>
+  <!-- Groq -> HomeRoom -->
+  <path d="M704 232 H754 M742 222 L755 232 L742 242"/>
+  <!-- HomeRoom -> ElevenLabs -->
+  <path d="M1133 236 H1182 M1170 226 L1183 236 L1170 246"/>
+  <!-- ElevenLabs down to Tiger Data -->
+  <path d="M1405 416 V452 M1395 440 L1405 453 L1415 440"/>
+  <!-- Tiger Data -> Solana -->
+  <path d="M1140 664 H1070 M1082 654 L1069 664 L1082 674"/>
+  <!-- Solana -> Results -->
+  <path d="M625 664 H548 M560 654 L547 664 L560 674"/>
+  <!-- Results up to teacher -->
+  <path d="M110 562 V290 M100 302 L110 289 L120 302"/>
+</svg>
+</body>
+</html>
