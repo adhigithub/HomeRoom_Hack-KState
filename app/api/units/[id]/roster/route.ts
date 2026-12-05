@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { query } from "@/lib/db";
 
-// GET /api/units/:id/roster -> [{ studentId, name, joinedAt }], oldest first
+// GET /api/units/:id/roster -> [{ studentId, name, joinedAt }], oldest first (demo classmates left out)
 export async function GET(_request: Request, ctx: RouteContext<"/api/units/[id]/roster">) {
   const { id } = await ctx.params;
   if (!z.uuid().safeParse(id).success) {
@@ -16,7 +16,7 @@ export async function GET(_request: Request, ctx: RouteContext<"/api/units/[id]/
   const rows = await query<{ studentId: string; name: string; joinedAt: Date }>(
     `SELECT id AS "studentId", display_name AS name, joined_at AS "joinedAt"
        FROM students
-      WHERE unit_id = $1
+      WHERE unit_id = $1 AND NOT is_demo
       ORDER BY joined_at, id`,
     [id],
   );

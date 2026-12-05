@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { DISPLAY_NAME_MAX, JOIN_CODE_LENGTH } from "@/lib/config";
 import { normalizeJoinCode } from "@/lib/joinCode";
 import {
@@ -15,6 +15,7 @@ const inputClass =
   "mt-2 block h-12 w-full rounded border border-rule bg-card px-3 text-[16px] text-ink";
 
 export function JoinForm() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const codeFromUrl = normalizeJoinCode(searchParams.get("code") ?? "");
   const session = useStudentSession();
@@ -86,6 +87,8 @@ export function JoinForm() {
         name: name.trim().replace(/\s+/g, " "),
         joinCode: normalizeJoinCode(code),
       });
+      // Straight to the mission (PBM Vision comes first), then the pre-quiz.
+      router.replace(`/mission/${data.unitId}`);
     } catch {
       setError("No connection. Check your Wi-Fi and try again.");
     } finally {

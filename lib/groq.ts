@@ -21,6 +21,21 @@ export function toStrictSchema(node: unknown): unknown {
   return out;
 }
 
+// gpt-oss under strict JSON tends to drop the backslash in "\(" (an invalid JSON escape),
+// so math markers vanish. Spelling out the escaping fixes it.
+const JSON_REMINDER = String.raw`Output rules: inside JSON strings every backslash must be doubled. Write the math markers \( and \) as "\\(" and "\\)", and LaTeX commands like \frac as "\\frac".`;
+
+// ...but then it sometimes over-escapes, leaving a literal "\\(" in the text. Collapse a
+// doubled backslash before a letter or bracket back to one (LaTeX "\\" line breaks aren't used).
+export function fixBackslashes(value: unknown): unknown {
+  if (typeof value === "string") return value.replace(/\\\\(?=[A-Za-z()[\]{},;:!|])/g, "\\");
+  if (Array.isArray(value)) return value.map(fixBackslashes);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, fixBackslashes(v)]));
+  }
+  return value;
+}
+
 export async function generateGroqJson<T>(schema: z.ZodType<T>, prompt: string, opts: JsonOptions = {}): Promise<T> {
   const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) throw new AIError("GROQ_API_KEY is not set. Add it to .env.local.");
@@ -35,7 +50,7 @@ export async function generateGroqJson<T>(schema: z.ZodType<T>, prompt: string, 
         body: JSON.stringify({
           model: GROQ_MODEL,
           messages: [
-            ...(opts.system ? [{ role: "system", content: opts.system }] : []),
+            { role: "system", content: [opts.system, JSON_REMINDER].filter(Boolean).join("\n\n") },
             {
               role: "user",
               content:
@@ -66,7 +81,7 @@ export async function generateGroqJson<T>(schema: z.ZodType<T>, prompt: string, 
         lastProblem = "empty reply";
         continue;
       }
-      const parsed = schema.safeParse(JSON.parse(text));
+      const parsed = schema.safeParse(fixBackslashes(JSON.parse(text)));
       if (parsed.success) return parsed.data;
       lastProblem = z.prettifyError(parsed.error).slice(0, 1500);
     } catch (err) {

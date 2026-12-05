@@ -55,6 +55,15 @@ export function MissionIntro({
   const buttonAt = rows.length + 1;
 
   function accept() {
+    // Record "I understand" for the teacher's PBM tracker (Vision). Don't wait on it.
+    if (studentId) {
+      fetch("/api/mission", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ studentId }),
+        keepalive: true,
+      }).catch(() => {});
+    }
     router.push(preDone ? `/learn/${unitId}` : "/quiz/pre");
   }
 

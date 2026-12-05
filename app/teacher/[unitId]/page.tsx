@@ -7,6 +7,7 @@ import { TeacherHeader } from "@/components/ui/TeacherHeader";
 import { getPhoneOrigin } from "@/lib/publicOrigin";
 import { getUnit, type Question, type Skill } from "@/lib/units";
 import { JoinScreenModal } from "./join/JoinScreenModal";
+import { PbmTracker } from "./PbmTracker";
 
 // Teacher's unit page: mission, skills, quiz preview, link to the join screen.
 
@@ -61,6 +62,10 @@ async function UnitOverview({ params }: { params: Promise<{ unitId: string }> })
 
         <div className="mt-8">
           <MissionCard mission={unit.mission} />
+        </div>
+
+        <div className="mt-8">
+          <PbmTracker unitId={unit.unitId} />
         </div>
 
         <section className="mt-10">

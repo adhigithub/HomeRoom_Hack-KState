@@ -131,3 +131,8 @@ CREATE INDEX IF NOT EXISTS explanation_feedback_student_idx
   ON explanation_feedback (student_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS explanation_feedback_explanation_idx
   ON explanation_feedback (explanation_id);
+
+-- Demo classmates (teacher's "Add demo data" button) and the Vision check-in:
+-- mission_accepted_at is set when a student taps "I understand" on the mission screen.
+ALTER TABLE students ADD COLUMN IF NOT EXISTS is_demo boolean NOT NULL DEFAULT false;
+ALTER TABLE students ADD COLUMN IF NOT EXISTS mission_accepted_at timestamptz;
