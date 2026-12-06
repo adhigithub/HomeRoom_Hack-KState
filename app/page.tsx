@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { LogoMark } from "@/components/ui/LogoMark";
 import { APP_NAME } from "@/lib/config";
 
 // Home: two doors. Teachers create a unit; students join one (the QR code skips this page).
@@ -24,16 +25,32 @@ const doors = [
 export default function Home() {
   return (
     <main className="flex min-h-screen flex-col">
-      <section className="bg-board text-chalk">
-        <div className="mx-auto w-full max-w-[1120px] px-6 py-16">
-          <h1 className="font-display text-[48px] font-semibold leading-tight">{APP_NAME}</h1>
-          <p className="mt-3 max-w-[56ch] text-[20px] leading-relaxed text-chalk/90">
-            You don&apos;t get credit for being popular. You get credit for actually helping someone learn.
-          </p>
-        </div>
+      {/* Welcome screen: the logo, the name and one button down to the two doors. */}
+      <section className="flex min-h-svh flex-col items-center justify-center bg-board px-6 py-16 text-center text-chalk">
+        <LogoMark size={128} className="pop-in rounded-[30px] ring-1 ring-chalk/25" />
+        <h1 className="rise mt-8 font-display text-[clamp(48px,9vw,80px)] font-semibold leading-none tracking-[-0.02em]">
+          {APP_NAME}
+        </h1>
+        <p
+          className="rise mt-4 max-w-[44ch] text-[18px] leading-relaxed text-chalk/85 sm:text-[20px]"
+          style={{ animationDelay: "120ms" }}
+        >
+          You get credit for actually helping someone learn.
+        </p>
+        <a
+          href="#get-started"
+          className="rise mt-10 inline-flex min-h-12 items-center gap-2 rounded-sm bg-chalk px-6 text-[17px] font-semibold text-board transition-colors duration-150 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-pencil"
+          style={{ animationDelay: "240ms" }}
+        >
+          Get started
+          <ArrowRight size={20} strokeWidth={2} aria-hidden />
+        </a>
       </section>
 
-      <section className="mx-auto grid w-full max-w-[1120px] gap-4 px-6 py-10 md:grid-cols-2">
+      <section
+        id="get-started"
+        className="mx-auto grid w-full max-w-[1120px] scroll-mt-6 gap-4 px-6 py-10 md:grid-cols-2"
+      >
         {doors.map((d) => (
           <Link
             key={d.href}

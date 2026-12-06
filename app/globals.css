@@ -160,4 +160,8 @@ dialog.join-dialog[open]::backdrop { animation: backdrop-in 300ms ease-out both;
   @media (prefers-reduced-motion: reduce) {
     :where(main), :where(main) > :where(*) { animation: none; }
   }
+  /* "Get started" on the welcome screen glides down to the two doors. */
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+  }
 }

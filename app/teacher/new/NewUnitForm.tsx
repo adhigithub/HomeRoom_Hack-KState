@@ -27,8 +27,11 @@ export function NewUnitForm() {
           teacherName: form.get("teacherName") || undefined,
         }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Couldn't create the unit.");
+      // A timeout or restart at the host returns an HTML error page, not JSON.
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data) {
+        throw new Error(data?.error ?? "The server didn't answer in time. Try again in a moment.");
+      }
       router.push(`/teacher/${data.unitId}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't create the unit.");
