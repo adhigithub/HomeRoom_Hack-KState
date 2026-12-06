@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { AI_FAILED_STATUS } from "@/lib/aiTypes";
 import { z } from "zod";
 import { EXPLANATION_MAX_CHARS, LISTEN_LANGUAGES } from "@/lib/config";
 import { ElevenLabsError, isElevenLabsConfigured, speak } from "@/lib/elevenlabs";
@@ -25,7 +26,7 @@ const CACHE_MAX = 100;
 // Non-English: Gemini translates first, then ElevenLabs reads it with a stock voice.
 export async function POST(request: Request) {
   if (!isElevenLabsConfigured()) {
-    return Response.json({ error: "Listen is off right now." }, { status: 503 });
+    return Response.json({ error: "Listen is off right now." }, { status: AI_FAILED_STATUS });
   }
 
   let body: unknown;
@@ -59,7 +60,7 @@ export async function POST(request: Request) {
       } catch (err) {
         console.warn("[tts] translation failed:", err instanceof Error ? err.message : err);
         if (language !== "en") {
-          return Response.json({ error: "Couldn't translate this right now. Try again." }, { status: 502 });
+          return Response.json({ error: "Couldn't translate this right now. Try again." }, { status: AI_FAILED_STATUS });
         }
         spoken = latexToSpeakable(text);
       }

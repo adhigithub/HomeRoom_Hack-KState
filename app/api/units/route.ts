@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { aiProvider } from "@/lib/ai";
+import { AI_FAILED_STATUS, aiFailureReason } from "@/lib/aiTypes";
 import { ARC_LENGTH_FALLBACK, matchesArcLength } from "@/lib/fallbackMission";
 import { generateMission, type MissionOutput } from "@/lib/mission";
 import { createUnit, type MissionSource } from "@/lib/units";
@@ -44,9 +45,10 @@ export async function POST(request: Request) {
   } catch (err) {
     console.error("[units] mission generation failed:", err);
     if (body.mission || !matchesArcLength(body.topic)) {
+      const { reason, hint } = aiFailureReason(err);
       return Response.json(
-        { error: "Couldn't write a mission for that topic. Try again." },
-        { status: 502 },
+        { error: `Couldn't write a mission for that topic. ${hint}`, reason },
+        { status: AI_FAILED_STATUS },
       );
     }
     generated = ARC_LENGTH_FALLBACK;

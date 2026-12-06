@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { AI_FAILED_STATUS, aiFailureReason } from "@/lib/aiTypes";
 import { VOICE_MAX_BYTES } from "@/lib/config";
 import { askCoach, COACH_HISTORY_MAX, COACH_QUESTION_MAX } from "@/lib/coach";
 import { ElevenLabsError, isElevenLabsConfigured, transcribe } from "@/lib/elevenlabs";
@@ -104,8 +105,8 @@ export async function POST(request: Request) {
   } catch (err) {
     console.warn("[coach] failed:", err instanceof Error ? err.message : err);
     return Response.json(
-      { question, error: "The coach is busy right now. Try the classmate explanations above." },
-      { status: 502 },
+      { question, error: "The coach is busy right now. Try the classmate explanations above.", reason: aiFailureReason(err).reason },
+      { status: AI_FAILED_STATUS },
     );
   }
 }
