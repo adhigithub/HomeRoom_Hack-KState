@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { MathText } from "@/components/ui/MathText";
 import { StudentHeader } from "@/components/ui/StudentHeader";
+import { PostSummary } from "./PostSummary";
 import { useStudentSession } from "@/lib/studentSession";
 
 // One question per screen, big tap targets, A–D in mono (§15.6 "Quiz").
@@ -129,7 +130,7 @@ export function QuizRunner({ phase }: { phase: Phase }) {
           </>
         )}
         {state.status === "done" && (
-          <Results result={state.result} pre={preResult} unitId={session.unitId} />
+          <Results result={state.result} pre={preResult} unitId={session.unitId} studentId={session.studentId} />
         )}
         {state.status === "open" && (
           <QuizForm
@@ -290,10 +291,12 @@ function Results({
   result,
   pre,
   unitId,
+  studentId,
 }: {
   result: QuizResult;
   pre: QuizResult | null;
   unitId: string;
+  studentId: string;
 }) {
   const preBySkill = new Map(pre?.skills.map((s) => [s.skillId, s]) ?? []);
   const showChange = result.phase === "post" && pre;
@@ -347,6 +350,8 @@ function Results({
           })}
         </tbody>
       </table>
+
+      {result.phase === "post" && <PostSummary studentId={studentId} />}
 
       {result.phase === "pre" && (
         <Link href={`/learn/${unitId}`} className={primaryButton + " mt-8"}>

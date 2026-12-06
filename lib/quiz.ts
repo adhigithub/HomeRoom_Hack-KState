@@ -150,6 +150,14 @@ export async function submitQuiz(
       answers,
     );
 
+    // Keep each pick for the answer review after the post-quiz.
+    await client.query(
+      `INSERT INTO quiz_responses (student_id, question_id, choice_index)
+       SELECT $1, a.qid, a.choice FROM unnest($2::uuid[], $3::int[]) AS a(qid, choice)
+       ON CONFLICT (student_id, question_id) DO NOTHING`,
+      [studentId, answers.map((a) => a.questionId), answers.map((a) => a.choiceIndex)],
+    );
+
     for (const s of scores) {
       await client.query(
         `INSERT INTO quiz_attempts (student_id, skill_id, phase, correct, total, score)

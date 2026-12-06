@@ -73,6 +73,15 @@ CREATE INDEX IF NOT EXISTS quiz_attempts_student_idx
 CREATE INDEX IF NOT EXISTS quiz_attempts_skill_idx
   ON quiz_attempts (skill_id, phase, taken_at DESC);
 
+-- Each answer a student picked, so the post-quiz screen can show what was right and wrong.
+CREATE TABLE IF NOT EXISTS quiz_responses (
+  student_id    uuid NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  question_id   uuid NOT NULL REFERENCES questions(id) ON DELETE CASCADE,
+  choice_index  int  NOT NULL CHECK (choice_index BETWEEN 0 AND 3),
+  answered_at   timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (student_id, question_id)
+);
+
 -- Step 4 (explanation board). author_student_id is null for the teacher's own.
 -- status: pending (Learner, awaiting teacher) | live | flagged (shown with reason) | hidden.
 CREATE TABLE IF NOT EXISTS explanations (
