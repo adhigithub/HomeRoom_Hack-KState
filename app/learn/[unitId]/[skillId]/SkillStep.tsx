@@ -13,6 +13,7 @@ import { VoiceRecorder, type VoiceResult } from "@/components/ui/VoiceRecorder";
 import { useHydrated } from "@/lib/useHydrated";
 import { useStudentSession } from "@/lib/studentSession";
 import type { ExplanationItem } from "@/lib/useExplanations";
+import { SkillQuestions } from "./SkillQuestions";
 
 type Mode = "learn" | "explain";
 
@@ -96,6 +97,8 @@ export function SkillStep({
             />
           )}
         </div>
+
+        <SkillQuestions studentId={studentId} skillId={skill.id} mode={mode} />
 
         <p className="mt-10 border-t border-rule pt-4 text-center">
           {mode === "learn" ? (

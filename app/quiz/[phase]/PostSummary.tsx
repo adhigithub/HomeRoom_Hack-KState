@@ -4,9 +4,9 @@ import { useCallback, useEffect, useState } from "react";
 import { Check, ChevronDown, X } from "lucide-react";
 import { LevelBadge } from "@/components/ui/LevelBadge";
 import { MathText } from "@/components/ui/MathText";
-import type { Contributor, PostSummary as Summary } from "@/lib/postSummary";
+import type { Contributor, PostSummary as Summary, ReviewItem } from "@/lib/postSummary";
 
-// Shown under the post-quiz score: a folded answer review, then the class's contributions,
+// Shown under the post-quiz score: a folded answer review (both quizzes), then the class's contributions,
 // so a student sees what to fix and how helping classmates earns credit (PBM).
 // Contributions refresh every 30s: credit grows as classmates finish their post-quiz.
 
@@ -51,25 +51,46 @@ export function PostSummary({ studentId }: { studentId: string }) {
 
   return (
     <>
-      {data.review && <AnswerReview items={data.review} />}
+      {(data.review.pre || data.review.post) && <AnswerReview review={data.review} />}
       <ClassContributions summary={data.class} />
     </>
   );
 }
 
-function AnswerReview({ items }: { items: NonNullable<Summary["review"]> }) {
-  const wrong = items.filter((q) => q.chosenIndex !== q.answerIndex).length;
+// Both quizzes in one folded box: post-quiz first (what to fix now), then the pre-quiz.
+function AnswerReview({ review }: { review: Summary["review"] }) {
+  const wrongIn = (items: ReviewItem[] | null) => (items ?? []).filter((q) => q.chosenIndex !== q.answerIndex).length;
+  const wrong = wrongIn(review.post);
   return (
     <details className="group mt-8 rounded-[6px] border border-rule bg-card">
       <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
-        <span className="text-[16px] font-medium">Review your answers</span>
-        <span className="flex items-center gap-2 text-[14px]">
-          <span className={wrong ? "text-redpen" : "text-pass"}>
-            {wrong ? `${plural(wrong, "question")} to fix` : "All correct"}
-          </span>
+        <span>
+          <span className="block text-[16px] font-medium">Review your answers</span>
+          <span className="block text-[13px] text-ink-soft">Pre-quiz and post-quiz, with the right answers</span>
+        </span>
+        <span className="flex shrink-0 items-center gap-2 text-[14px]">
+          {review.post && (
+            <span className={wrong ? "text-redpen" : "text-pass"}>{wrong ? `${wrong} to fix` : "All correct"}</span>
+          )}
           <ChevronDown size={18} strokeWidth={1.75} className="text-ink-soft transition-transform duration-150 group-open:rotate-180" aria-hidden />
         </span>
       </summary>
+      {review.post && <ReviewList title="Post-quiz" items={review.post} />}
+      {review.pre && <ReviewList title="Pre-quiz" items={review.pre} />}
+    </details>
+  );
+}
+
+function ReviewList({ title, items }: { title: string; items: ReviewItem[] }) {
+  const correct = items.filter((q) => q.chosenIndex === q.answerIndex).length;
+  return (
+    <div className="border-t border-rule">
+      <p className="flex items-baseline justify-between bg-paper px-4 py-2">
+        <span className="label">{title}</span>
+        <span className="font-mono text-[13px] text-ink-soft">
+          {correct}/{items.length} correct
+        </span>
+      </p>
       <ol className="divide-y divide-rule border-t border-rule">
         {items.map((q, i) => {
           const right = q.chosenIndex === q.answerIndex;
@@ -84,11 +105,18 @@ function AnswerReview({ items }: { items: NonNullable<Summary["review"]> }) {
                 {right ? <Check size={14} strokeWidth={2.5} /> : <X size={14} strokeWidth={2.5} />}
               </span>
               <div className="min-w-0 flex-1">
-                <p className="text-[12px] text-ink-soft">{q.skill}</p>
+                <p className="text-[12px] text-ink-soft">
+                  Q{i + 1} · {q.skill}
+                </p>
                 <p className="mt-0.5 text-[15px] leading-snug">
                   <MathText text={q.prompt} />
                 </p>
-                {!right && q.chosenIndex !== null && (
+                {!right && q.chosenIndex === -1 && (
+                  <p className="mt-1.5 text-[14px] text-redpen">
+                    <span className="font-medium">You said:</span> I don&apos;t know
+                  </p>
+                )}
+                {!right && q.chosenIndex !== null && q.chosenIndex >= 0 && (
                   <p className="mt-1.5 text-[14px] text-redpen">
                     <span className="font-medium">You picked {LETTERS[q.chosenIndex]}:</span>{" "}
                     <MathText text={q.choices[q.chosenIndex] ?? ""} />
@@ -105,7 +133,7 @@ function AnswerReview({ items }: { items: NonNullable<Summary["review"]> }) {
           );
         })}
       </ol>
-    </details>
+    </div>
   );
 }
 

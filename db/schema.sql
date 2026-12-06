@@ -77,10 +77,13 @@ CREATE INDEX IF NOT EXISTS quiz_attempts_skill_idx
 CREATE TABLE IF NOT EXISTS quiz_responses (
   student_id    uuid NOT NULL REFERENCES students(id) ON DELETE CASCADE,
   question_id   uuid NOT NULL REFERENCES questions(id) ON DELETE CASCADE,
-  choice_index  int  NOT NULL CHECK (choice_index BETWEEN 0 AND 3),
+  choice_index  int  NOT NULL, -- 0-3 = A-D, -1 = "I don't know" (pre-quiz only)
   answered_at   timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (student_id, question_id)
 );
+ALTER TABLE quiz_responses DROP CONSTRAINT IF EXISTS quiz_responses_choice_index_check;
+ALTER TABLE quiz_responses ADD CONSTRAINT quiz_responses_choice_index_check
+  CHECK (choice_index BETWEEN -1 AND 3);
 
 -- Step 4 (explanation board). author_student_id is null for the teacher's own.
 -- status: pending (Learner, awaiting teacher) | live | flagged (shown with reason) | hidden.

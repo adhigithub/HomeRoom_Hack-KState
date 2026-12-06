@@ -10,6 +10,7 @@ import { TeacherHeader } from "@/components/ui/TeacherHeader";
 import { getPhoneOrigin } from "@/lib/publicOrigin";
 import { explorerTxUrl } from "@/lib/solana";
 import { getUnit, type Question, type Skill } from "@/lib/units";
+import { QuestionRefs } from "./QuestionRefs";
 import { JoinScreenModal } from "./join/JoinScreenModal";
 import { CreditFlow } from "./CreditFlow";
 import { PbmTracker } from "./PbmTracker";
@@ -40,7 +41,7 @@ async function UnitOverview({ params }: { params: Promise<{ unitId: string }> })
   if (!unit) notFound();
   const phoneOrigin = await getPhoneOrigin();
 
-  const skillName = new Map(unit.skills.map((s) => [s.id, s.name]));
+  const skillName = new Map(unit.skills.map((s, i) => [s.id, `Skill ${i + 1}: ${s.name}`]));
 
   return (
     <>
@@ -85,11 +86,11 @@ async function UnitOverview({ params }: { params: Promise<{ unitId: string }> })
 
         <section className="mt-10">
           <h2 className="label">Skills in this unit</h2>
-          <SkillList skills={unit.skills} />
+          <SkillList skills={unit.skills} preQuiz={unit.preQuiz} postQuiz={unit.postQuiz} />
         </section>
 
         {/* Collapsed by default: the questions are long. Native <details>, so it stays open across live refreshes. */}
-        <details className="group mt-10 rounded-[6px] border border-rule bg-card">
+        <details id="quiz-questions" className="group mt-10 rounded-[6px] border border-rule bg-card">
           <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-3 [&::-webkit-details-marker]:hidden">
             <span>
               <span className="block text-[16px] font-medium">Quiz questions</span>
@@ -104,8 +105,8 @@ async function UnitOverview({ params }: { params: Promise<{ unitId: string }> })
             </span>
           </summary>
           <div className="grid gap-8 border-t border-rule px-5 py-5 lg:grid-cols-2">
-            <QuizPreview title="Pre-quiz" questions={unit.preQuiz} skillName={skillName} />
-            <QuizPreview title="Post-quiz" questions={unit.postQuiz} skillName={skillName} />
+            <QuizPreview title="Pre-quiz" phase="pre" questions={unit.preQuiz} skillName={skillName} />
+            <QuizPreview title="Post-quiz" phase="post" questions={unit.postQuiz} skillName={skillName} />
           </div>
         </details>
 
@@ -155,15 +156,26 @@ async function UnitOverview({ params }: { params: Promise<{ unitId: string }> })
   );
 }
 
-function SkillList({ skills }: { skills: Skill[] }) {
+// Each skill lists the quiz questions that test it (Q numbers match the quiz preview below).
+function SkillList({ skills, preQuiz, postQuiz }: { skills: Skill[]; preQuiz: Question[]; postQuiz: Question[] }) {
+  const numbersFor = (quiz: Question[], skillId: string) =>
+    quiz.flatMap((q, i) => (q.skillId === skillId ? [i + 1] : []));
   return (
     <ol className="mt-3 divide-y divide-rule rounded-[6px] border border-rule bg-card">
-      {skills.map((s, i) => (
-        <li key={s.id} className="flex items-baseline gap-4 px-4 py-3">
-          <span className="w-5 font-mono text-[13px] text-ink-soft">{i + 1}</span>
-          <span className="text-[16px]">{s.name}</span>
-        </li>
-      ))}
+      {skills.map((s, i) => {
+        const pre = numbersFor(preQuiz, s.id);
+        const post = numbersFor(postQuiz, s.id);
+        return (
+          <li key={s.id} className="flex flex-wrap items-baseline gap-x-4 gap-y-1.5 px-4 py-3">
+            <span className="w-5 font-mono text-[13px] text-ink-soft">{i + 1}</span>
+            <span className="min-w-0 flex-1 text-[16px]">{s.name}</span>
+            <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-ink-soft">
+              <QuestionRefs label="Pre-quiz" phase="pre" numbers={pre} />
+              <QuestionRefs label="Post-quiz" phase="post" numbers={post} />
+            </span>
+          </li>
+        );
+      })}
     </ol>
   );
 }
@@ -172,10 +184,12 @@ const LETTERS = ["A", "B", "C", "D"];
 
 function QuizPreview({
   title,
+  phase,
   questions,
   skillName,
 }: {
   title: string;
+  phase: "pre" | "post";
   questions: Question[];
   skillName: Map<string, string>;
 }) {
@@ -186,7 +200,7 @@ function QuizPreview({
       </h2>
       <ol className="mt-3 flex flex-col gap-3">
         {questions.map((q, i) => (
-          <li key={q.id} className="rounded-[6px] border border-rule bg-card p-4">
+          <li key={q.id} id={`${phase}-q${i + 1}`} className="scroll-mt-6 rounded-[6px] border border-rule bg-card p-4">
             <div className="flex items-baseline justify-between gap-3">
               <span className="font-mono text-[13px] text-ink-soft">Q{i + 1}</span>
               <span className="text-right text-[12px] text-ink-soft">{skillName.get(q.skillId)}</span>
