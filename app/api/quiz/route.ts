@@ -30,9 +30,12 @@ const SubmitSchema = z.object({
   studentId: z.string().min(1, "Missing studentId."),
   phase: PhaseSchema,
   answers: z
-    .array(z.object({ questionId: z.string(), choiceIndex: z.number().int().min(0).max(3) }))
+    // choiceIndex -1 = "I don't know" (pre-quiz only); it counts as not correct.
+    .array(z.object({ questionId: z.string(), choiceIndex: z.number().int().min(-1).max(3) }))
     .min(1, "Answer every question first.")
     .max(50),
+}).refine((b) => b.phase === "pre" || b.answers.every((a) => a.choiceIndex >= 0), {
+  message: "Pick an answer for every question.",
 });
 
 export async function POST(request: Request) {

@@ -19,6 +19,7 @@ type QuizState =
   | { status: "locked"; phase: Phase; unitTopic: string; reason: string };
 
 const LETTERS = ["A", "B", "C", "D"];
+const IDK = -1; // "I don't know" on the pre-quiz
 const TITLE: Record<Phase, string> = { pre: "Pre-quiz", post: "Post-quiz" };
 
 // False during server render and hydration, true after: avoids flashing "join first".
@@ -245,6 +246,31 @@ function QuizForm({
               </button>
             );
           })}
+          {/* Pre-quiz only: an honest "I don't know" (counts as not correct), so guesses
+              don't put a student on Explain for a skill they haven't learned. */}
+          {phase === "pre" &&
+            (() => {
+              const selected = answers[q.id] === IDK;
+              return (
+                <button
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => setAnswers((a) => ({ ...a, [q.id]: IDK }))}
+                  className={`flex min-h-12 items-center gap-3 rounded-[6px] border px-3 py-2 text-left text-[16px] transition-colors duration-150 ease-out ${
+                    selected ? "border-ink bg-card ring-1 ring-ink" : "border-dashed border-rule bg-card text-ink-soft hover:border-ink-soft"
+                  }`}
+                >
+                  <span
+                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-sm border font-mono text-[13px] ${
+                      selected ? "border-ink bg-ink text-chalk" : "border-rule text-ink-soft"
+                    }`}
+                  >
+                    ?
+                  </span>
+                  I don&apos;t know
+                </button>
+              );
+            })()}
         </div>
       </fieldset>
 

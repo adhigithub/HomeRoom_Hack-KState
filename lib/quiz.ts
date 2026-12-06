@@ -155,7 +155,12 @@ export async function submitQuiz(
       `INSERT INTO quiz_responses (student_id, question_id, choice_index)
        SELECT $1, a.qid, a.choice FROM unnest($2::uuid[], $3::int[]) AS a(qid, choice)
        ON CONFLICT (student_id, question_id) DO NOTHING`,
-      [studentId, answers.map((a) => a.questionId), answers.map((a) => a.choiceIndex)],
+      // "I don't know" (-1) is graded as not correct and isn't stored as a pick.
+      [
+        studentId,
+        answers.filter((a) => a.choiceIndex >= 0).map((a) => a.questionId),
+        answers.filter((a) => a.choiceIndex >= 0).map((a) => a.choiceIndex),
+      ],
     );
 
     for (const s of scores) {
