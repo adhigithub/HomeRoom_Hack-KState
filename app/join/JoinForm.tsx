@@ -25,9 +25,11 @@ export function JoinForm() {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  // Already joined this unit on this phone (e.g. after a refresh): don't join twice.
-  const alreadyJoined =
-    session && (!codeFromUrl || session.joinCode === codeFromUrl) ? session : null;
+  // Already joined this unit on this phone (e.g. a refresh of the QR link): don't join twice.
+  // Without a code in the link, show the form so a new class can be joined; the last class
+  // stays one tap away below the heading.
+  const alreadyJoined = session && codeFromUrl && session.joinCode === codeFromUrl ? session : null;
+  const lastClass = !codeFromUrl ? session : null;
 
   if (alreadyJoined) {
     return (
@@ -76,8 +78,8 @@ export function JoinForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ joinCode: code, name }),
       });
-      const data = await res.json();
-      if (!res.ok) {
+      const data = await res.json().catch(() => ({ error: "The server didn't answer in time. Try again." }));
+      if (!res.ok || !data.unitId) {
         setError(data.error ?? "Couldn't join. Try again.");
         return;
       }
@@ -102,6 +104,14 @@ export function JoinForm() {
       <p className="mt-2 text-[16px] text-ink-soft">
         Use the name your class knows you by. No account needed.
       </p>
+      {lastClass && (
+        <Link
+          href={`/mission/${lastClass.unitId}`}
+          className="mt-3 inline-block text-[15px] text-board underline underline-offset-4"
+        >
+          Back to your last class as {lastClass.name} ({lastClass.joinCode})
+        </Link>
+      )}
 
       <label className="mt-8 block">
         <span className="label">Join code</span>
